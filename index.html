@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="沖繩慢旅" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>沖繩慢旅｜隨身行程與地圖筆記</title>
+  <style>
+    :root {
+      --bg-page: #F7F5EE;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #ECE7DC;
+      --primary: #216E7D;
+      --primary-dark: #16515D;
+      --primary-light: #E6F2F4;
+      --accent: #C8644B;
+      --accent-light: #FAEDE9;
+      --twd-color: #467A56;
+      --twd-light: #EAF3EC;
+      --text-main: #282D30;
+      --text-sub: #676D70;
+      --border: #E2DDD1;
+      --shadow-sm: 0 2px 10px rgba(33, 60, 68, 0.05);
+      --shadow-md: 0 8px 24px rgba(33, 60, 68, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      background-color: #DCE9EB;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M0 40a20 20 0 0 1 40 0M40 40a20 20 0 0 1 40 0M-20 40a20 20 0 0 1 40 0M20 20a20 20 0 0 1 40 0M60 20a20 20 0 0 1 40 0M-20 20a20 20 0 0 1 40 0' fill='none' stroke='%23FFFFFF' stroke-opacity='0.38' stroke-width='1.2'/%3E%3C/svg%3E"),
+        linear-gradient(170deg, #CFE4E8 0%, #E7E3D7 55%, #D9E8E7 100%);
+      background-attachment: fixed;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #E5F1F3 0%, #F7F5EE 210px, #F6F3EB 100%);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 28px);
+      box-shadow: 0 0 42px rgba(22, 60, 70, 0.10);
+    }
+
+    .okinawa-bg-art {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+    }
+
+    .app-header,
+    .view-section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(236, 245, 247, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(33, 110, 125, 0.14);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.12em; color: var(--primary); font-weight: 700; }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .sync-pill {
+      min-height: 38px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #A0A5A8; display: inline-block; }
+    .sync-pill.synced { color: var(--twd-color); border-color: #C3DEC9; }
+    .sync-pill.synced .sync-dot { background: var(--twd-color); }
+    .sync-pill.dirty { color: var(--accent); border-color: #E8C5BB; background: #FFF8F6; }
+    .sync-pill.dirty .sync-dot { background: var(--accent); }
+    .sync-pill.syncing { color: var(--primary); border-color: #BBD8DE; }
+    .sync-pill.syncing .sync-dot { background: var(--primary); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .total-badge {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 10px;
+      text-align: right;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .total-badge-line { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .curr-pill-mini { font-size: 10px; font-weight: 700; color: var(--text-sub); }
+    .val-jpy { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .val-twd { font-size: 12px; font-weight: 700; color: var(--twd-color); }
+
+    .view-section { display: none; padding: 14px 16px 8px; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .date-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      margin-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #C7D4D6 transparent;
+    }
+    .date-strip-wrap::-webkit-scrollbar { height: 5px; }
+    .date-strip-wrap::-webkit-scrollbar-thumb { background: #C7D4D6; border-radius: 999px; }
+
+    .date-chip {
+      flex-shrink: 0;
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .date-chip .chip-sub { font-size: 11px; font-weight: 500; opacity: 0.85; }
+    .date-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(33, 110, 125, 0.25);
+    }
+
+    .date-chip-add {
+      min-width: 46px;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--primary);
+      background: rgba(230, 242, 244, 0.9);
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-summary-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(234,244,246,0.95) 100%);
+      border-color: #CDE0E4;
+    }
+
+    .day-summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .day-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; color: var(--text-main); }
+    .day-meta { font-size: 13px; color: var(--text-sub); }
+    .day-expense-box { text-align: right; flex-shrink: 0; }
+    .day-expense-label { font-size: 11px; color: var(--text-sub); margin-bottom: 2px; }
+    .day-exp-jpy { font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .day-exp-twd { font-size: 15px; font-weight: 700; color: var(--twd-color); font-variant-numeric: tabular-nums; line-height: 1.25; }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #FFFFFF; border-color: var(--border); color: var(--text-main); }
+    .btn-soft { background: var(--primary-light); color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #FFFFFF; }
+    .btn-twd { background: var(--twd-color); color: #FFFFFF; }
+    .btn-danger-soft { background: #FBECEA; color: #B84232; }
+    .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); }
+    .btn-block { width: 100%; }
+
+    .timeline-list { display: flex; flex-direction: column; gap: 12px; }
+    .itinerary-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .itinerary-item.done { opacity: 0.62; background: rgba(250, 249, 246, 0.88); }
+    .itinerary-item.done .item-name { text-decoration: line-through; }
+
+    .item-header { display: flex; align-items: flex-start; gap: 12px; }
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      margin-top: 2px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0;
+    }
+    .itinerary-item.done .check-btn { background: var(--twd-color); border-color: var(--twd-color); color: #FFFFFF; }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-top-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .item-time { font-size: 14px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+    .cat-tag[data-cat="景點"],
+    .cat-tag[data-cat="景點交通"] { background: #E6F2F4; color: #216E7D; }
+    .cat-tag[data-cat="美食"],
+    .cat-tag[data-cat="美食推薦"] { background: #FBECE6; color: #B8523A; }
+    .cat-tag[data-cat="購物"],
+    .cat-tag[data-cat="購物優惠"] { background: #F4ECF7; color: #7A4B8E; }
+    .cat-tag[data-cat="住宿"],
+    .cat-tag[data-cat="票券訂單"] { background: #EAF3EC; color: #3D704C; }
+    .cat-tag[data-cat="交通"],
+    .cat-tag[data-cat="行前攻略"] { background: #ECEFF2; color: #4A5A6A; }
+
+    .item-name { font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; word-break: break-word; }
+    .item-note { font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; }
+
+    .item-price {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+    .item-price.jpy { color: var(--accent); background: var(--accent-light); }
+    .item-price.twd { color: var(--twd-color); background: var(--twd-light); }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .item-actions .btn { flex: 1; min-height: 40px; font-size: 13px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      border: 1px dashed #C7D7DA;
+      border-radius: var(--radius-lg);
+    }
+
+    .gmap-sync-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(235,244,246,0.95) 100%);
+      border-color: #C9DFE3;
+    }
+    .gmap-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 8px;
+    }
+
+    .map-card { padding: 14px; }
+    .map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .segmented { display: inline-flex; background: var(--bg-subtle); padding: 3px; border-radius: var(--radius-sm); }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .segmented button.active { background: #FFFFFF; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .svg-map-box {
+      position: relative;
+      background: linear-gradient(180deg, #DCF0F4 0%, #C4E1E9 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #B5D2DB;
+      touch-action: none;
+      user-select: none;
+    }
+    .okinawa-svg { display: block; width: 100%; height: 340px; cursor: grab; }
+    .okinawa-svg:active { cursor: grabbing; }
+    .map-pin { cursor: pointer; }
+
+    .map-zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 5;
+    }
+    .zoom-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(33, 110, 125, 0.22);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .zoom-btn:active { transform: scale(0.95); }
+
+    .map-zoom-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(33, 110, 125, 0.16);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      pointer-events: none;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .map-preview-banner {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--bg-page);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gmap-iframe-wrap { display: none; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background: #EEE; }
+    .gmap-iframe-wrap.active { display: block; }
+    .gmap-iframe-wrap iframe { width: 100%; height: 340px; border: 0; display: block; }
+
+    .filter-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px 0 10px;
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .place-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .place-card.selected-route { border-color: var(--primary); background: rgba(240, 248, 250, 0.96); }
+    .place-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .place-check-label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .place-checkbox { width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+
+    .route-floating-bar {
+      position: sticky;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 10px);
+      z-index: 25;
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      margin-top: 10px;
+    }
+    .route-floating-bar.visible { display: flex; }
+
+    .note-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .note-card.pinned {
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(253,248,245,0.96) 100%);
+    }
+    .note-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .note-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 4px 0 0; word-break: break-word; }
+    .pin-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pin-btn.active { background: var(--accent-light); border-color: var(--accent); }
+    .note-url-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 5px 10px;
+      margin: 6px 0 4px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .note-url-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-content { font-size: 14px; color: var(--text-main); margin: 8px 0 0; white-space: pre-line; word-break: break-word; line-height: 1.6; }
+    .note-content.collapsed { max-height: 112px; overflow: hidden; }
+    .note-expand-btn { border: none; background: transparent; color: var(--primary); font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 0 0; cursor: pointer; }
+
+    .budget-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .budget-kpi { padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #FFFFFF; }
+    .budget-kpi-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+    .budget-kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .stat-row { margin-bottom: 12px; }
+    .stat-row-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 5px; font-weight: 600; gap: 8px; }
+    .stat-bar-bg { width: 100%; height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; display: flex; }
+    .stat-bar-jpy { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+    .stat-bar-twd { height: 100%; background: var(--twd-color); transition: width 0.3s ease; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+    .nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn.active { color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 30, 32, 0.48);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s ease;
+    }
+    @media (min-width: 540px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-sheet { border-radius: 20px; padding: 24px; }
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+    textarea.form-control { min-height: 80px; resize: vertical; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .currency-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .currency-opt {
+      min-height: 36px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .currency-opt.active-jpy { background: var(--accent); color: #FFFFFF; }
+    .currency-opt.active-twd { background: var(--twd-color); color: #FFFFFF; }
+
+    .picker-map-wrap {
+      display: none;
+      margin-top: 8px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #B5D2DB;
+      background: linear-gradient(180deg, #DCF0F4 0%, #C4E1E9 100%);
+      position: relative;
+      touch-action: none;
+    }
+    .picker-map-wrap.open { display: block; }
+    .picker-svg { display: block; width: 100%; height: 240px; cursor: crosshair; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 42, 46, 0.92);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 沖繩風景背景浮水印 -->
+    <svg class="okinawa-bg-art" viewBox="0 0 540 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 165 Q 80 135 160 158 T 330 152 T 540 164 L 540 220 L 0 220 Z" fill="#99C4CC" opacity="0.45"/>
+      <path d="M180 154 Q 270 144 360 154" stroke="#6B9FA9" stroke-width="2" fill="none" opacity="0.6"/>
+      <line x1="210" y1="152" x2="210" y2="164" stroke="#6B9FA9" stroke-width="1.5" opacity="0.6"/>
+      <line x1="250" y1="149" x2="250" y2="164" stroke="#6B9FA9" stroke-width="1.5" opacity="0.6"/>
+      <line x1="290" y1="149" x2="290" y2="164" stroke="#6B9FA9" stroke-width="1.5" opacity="0.6"/>
+      <line x1="330" y1="152" x2="330" y2="164" stroke="#6B9FA9" stroke-width="1.5" opacity="0.6"/>
+      <path d="M0 182 Q 65 170 135 182 T 270 182 T 405 182 T 540 182 L 540 220 L 0 220 Z" fill="#7FB5BF" opacity="0.55"/>
+      <path d="M0 198 Q 90 186 180 198 T 360 198 T 540 198 L 540 220 L 0 220 Z" fill="#5D9CA8" opacity="0.55"/>
+      <g transform="translate(462, 132) scale(0.75)" fill="#D48470" opacity="0.5">
+        <circle cx="0" cy="-16" r="12"/>
+        <circle cx="15" cy="-5" r="12"/>
+        <circle cx="9" cy="13" r="12"/>
+        <circle cx="-9" cy="13" r="12"/>
+        <circle cx="-15" cy="-5" r="12"/>
+        <circle cx="0" cy="0" r="6" fill="#F7F5EE"/>
+        <line x1="0" y1="0" x2="14" y2="-16" stroke="#C8644B" stroke-width="2.2"/>
+      </g>
+    </svg>
+
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-sub">OKINAWA TRIP NOTE</span>
+        <h1 class="brand-title" id="tripTitleBtn" title="點擊修改旅程名稱">沖繩旅行筆記</h1>
+      </div>
+      <div class="header-right">
+        <button type="button" class="sync-pill" id="headerSyncBtn" title="Google 試算表雲端同步設定">
+          <span class="sync-dot"></span>
+          <span id="headerSyncText">☁️ 同步</span>
+        </button>
+        <div class="total-badge" id="headerTotalBtn" title="查看支出總覽">
+          <div class="total-badge-line">
+            <span class="curr-pill-mini">日幣</span>
+            <span class="val-jpy" id="headerTotalJPY">¥0</span>
+          </div>
+          <div class="total-badge-line">
+            <span class="curr-pill-mini">台幣</span>
+            <span class="val-twd" id="headerTotalTWD">NT$0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- 分頁 1：每日行程 -->
+    <section id="view-itinerary" class="view-section active">
+      <div class="date-strip-wrap" id="dateStrip"></div>
+
+      <div class="card day-summary-card">
+        <div class="day-summary-top">
+          <div>
+            <h2 class="day-title" id="currentDayTitle">Day 1</h2>
+            <div class="day-meta" id="currentDayMeta">0 個行程</div>
+          </div>
+          <div class="day-expense-box">
+            <div class="day-expense-label">本日支出</div>
+            <div class="day-exp-jpy" id="currentDayJPY">¥0</div>
+            <div class="day-exp-twd" id="currentDayTWD">NT$0</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-soft" id="btnDayRoute">
+            <span>🗺️</span> Google Maps 今日路線
+          </button>
+          <button type="button" class="btn btn-primary" id="btnAddItinerary">
+            <span>＋</span> 新增行程 / 記帳
+          </button>
+        </div>
+      </div>
+
+      <div id="timelineList" class="timeline-list"></div>
+    </section>
+
+    <!-- 分頁 2：已存地點 & 精準投影沖繩地圖 -->
+    <section id="view-places" class="view-section">
+      <div class="card gmap-sync-card">
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 15px; font-weight: 700; color: var(--primary);">連線我的 Google Maps</div>
+          <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">
+            可開啟您已登入帳號的 Google Maps、綁定您的分享清單，或匯入 Google Takeout 匯出檔（CSV / JSON）。
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-bottom: 8px;">
+          <a href="https://www.google.com/maps/@26.38,127.82,10z" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+            🗺️ 開啟我的 Google Maps
+          </a>
+          <button type="button" id="btnAddGmapList" class="btn btn-outline btn-sm">
+            🔗 綁定分享清單連結
+          </button>
+        </div>
+
+        <button type="button" id="btnImportTakeout" class="btn btn-soft btn-sm btn-block">
+          📥 匯入 Google Maps 匯出清單 (Takeout CSV / JSON)
+        </button>
+        <input type="file" id="takeoutFileInput" accept=".csv,.json,text/csv,application/json" style="display: none;" />
+
+        <div id="gmapListsContainer"></div>
+      </div>
+
+      <div class="card map-card">
+        <div class="map-toolbar">
+          <div class="segmented">
+            <button type="button" id="modeSvgMap" class="active">沖繩位置圖</button>
+            <button type="button" id="modeGmapEmbed">Google Maps 預覽</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddPlace">＋ 新增地點</button>
+        </div>
+
+        <div id="svgMapContainer" class="svg-map-box">
+          <div class="map-zoom-controls">
+            <button type="button" class="zoom-btn" id="btnMapZoomIn" title="放大">＋</button>
+            <button type="button" class="zoom-btn" id="btnMapZoomOut" title="縮小">－</button>
+            <button type="button" class="zoom-btn" id="btnMapReset" title="重設全島視角" style="font-size: 14px;">⟲</button>
+          </div>
+          <div class="map-zoom-badge" id="mapZoomBadge">1.0x · 拖曳或滾輪縮放</div>
+
+          <!-- 沖繩本島與離島圖層由真實經緯度投影自動繪製 -->
+          <svg id="okinawaSvg" class="okinawa-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+            <g id="okinawaBaseLayer"></g>
+            <g id="svgPinsLayer"></g>
+          </svg>
+        </div>
+
+        <div id="gmapEmbedContainer" class="gmap-iframe-wrap">
+          <iframe id="gmapIframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#216E7D;"></span>景點</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#C8644B;"></span>美食</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#88589C;"></span>購物</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#467A56;"></span>住宿</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#5B6770;"></span>交通</span>
+          <span class="legend-item" style="margin-left:auto; font-weight:500;">(實框=精準 / 虛框=估計)</span>
+        </div>
+
+        <div class="map-preview-banner">
+          <div style="min-width: 0;">
+            <div style="font-size: 14px; font-weight: 700;" id="bannerPlaceName">尚無已存地點</div>
+            <div style="font-size: 12px; color: var(--text-sub);" id="bannerPlaceDesc">點擊「＋ 新增地點」或匯入 Google Maps 清單</div>
+          </div>
+          <a id="bannerGmapLink" href="https://www.google.com/maps/search/?api=1&query=Okinawa" target="_blank" rel="noopener" class="btn btn-soft btn-sm" style="flex-shrink:0;">導航</a>
+        </div>
+      </div>
+
+      <input type="search" id="placeSearchInput" class="search-input" placeholder="🔍 搜尋地點名稱、區域或備註..." />
+
+      <div class="filter-wrap" id="categoryFilterStrip">
+        <button type="button" class="filter-pill active" data-cat="全部">全部類別</button>
+        <button type="button" class="filter-pill" data-cat="景點">🏖️ 景點</button>
+        <button type="button" class="filter-pill" data-cat="美食">🍜 美食</button>
+        <button type="button" class="filter-pill" data-cat="購物">🛍️ 購物</button>
+        <button type="button" class="filter-pill" data-cat="住宿">🏨 住宿</button>
+        <button type="button" class="filter-pill" data-cat="交通">🚗 交通</button>
+      </div>
+
+      <div class="filter-wrap" id="areaFilterStrip" style="padding-top: 0;">
+        <button type="button" class="filter-pill active" data-area="全部">全沖繩</button>
+        <button type="button" class="filter-pill" data-area="南部/那霸">南部 / 那霸</button>
+        <button type="button" class="filter-pill" data-area="中部">中部 / 北谷恩納</button>
+        <button type="button" class="filter-pill" data-area="北部">北部 / 名護本部</button>
+      </div>
+
+      <div id="savedPlacesList"></div>
+
+      <div id="routeFloatingBar" class="route-floating-bar">
+        <div style="min-width: 0;">
+          <div style="font-size: 14px; font-weight: 700;">
+            已選 <span id="selectedRouteCount">0</span> 個地點
+          </div>
+          <div style="font-size: 12px; opacity: 0.9;" id="selectedRouteEta">
+            勾選 2 個以上可估算車程
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-shrink: 0;">
+          <button type="button" id="clearRouteSelectBtn" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #FFF;">清除</button>
+          <button type="button" id="launchMultiRouteBtn" class="btn btn-accent btn-sm">Google 路線</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：資訊蒐集 -->
+    <section id="view-notes" class="view-section">
+      <div class="card day-summary-card" style="padding: 14px 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--text-main);">旅遊資訊蒐集</div>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;" id="notesSummaryCount">
+              蒐集網路攻略、優惠券、訂票連結與筆記
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddNote" style="flex-shrink: 0;">＋ 新增情報</button>
+        </div>
+      </div>
+
+      <input type="search" id="noteSearchInput" class="search-input" placeholder="🔍 搜尋標題、內容或網址..." />
+
+      <div class="filter-wrap" id="noteCatFilterStrip">
+        <button type="button" class="filter-pill active" data-cat="全部">全部</button>
+        <button type="button" class="filter-pill" data-cat="行前攻略">📋 行前攻略</button>
+        <button type="button" class="filter-pill" data-cat="美食推薦">🍜 美食推薦</button>
+        <button type="button" class="filter-pill" data-cat="景點交通">🚗 景點交通</button>
+        <button type="button" class="filter-pill" data-cat="購物優惠">🏷️ 購物優惠</button>
+        <button type="button" class="filter-pill" data-cat="票券訂單">🎫 票券訂單</button>
+        <button type="button" class="filter-pill" data-cat="其他筆記">📝 其他筆記</button>
+      </div>
+
+      <div id="webNotesList"></div>
+    </section>
+
+    <!-- 分頁 4：支出總覽、雲端同步與備份 -->
+    <section id="view-budget" class="view-section">
+      <div class="card gmap-sync-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--primary);">☁️ Google 試算表雲端同步</div>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;" id="budgetSyncStatusText">
+              尚未綁定 Google 試算表網址
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnOpenCloudSettings">設定</button>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnQuickPush">⬆️ 上傳到雲端</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnQuickPull">⬇️ 從雲端下載</button>
+        </div>
+      </div>
+
+      <div class="card day-summary-card">
+        <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">旅程累計總支出（日幣 / 台幣分開計算）</div>
+        <div class="budget-dual-grid">
+          <div class="budget-kpi">
+            <div class="budget-kpi-label">當地日幣支出 (JPY)</div>
+            <div class="budget-kpi-val" style="color: var(--accent);" id="budgetTotalJPY">¥0</div>
+          </div>
+          <div class="budget-kpi">
+            <div class="budget-kpi-label">台灣先付台幣 (TWD)</div>
+            <div class="budget-kpi-val" style="color: var(--twd-color);" id="budgetTotalTWD">NT$0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">每日支出分布</h3>
+        <div id="dailyExpenseStats"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">類別支出分布</h3>
+        <div id="categoryExpenseStats"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">本機檔案備份</h3>
+        <p style="font-size: 13px; color: var(--text-sub); margin: 0 0 14px;">
+          除了 Google 試算表同步外，亦可隨時匯出單機 JSON 檔案保留一份安全副本。
+        </p>
+        <div class="action-row" style="margin-bottom: 10px;">
+          <button type="button" id="btnExportData" class="btn btn-soft">⬇️ 匯出備份 (JSON)</button>
+          <button type="button" id="btnImportTrigger" class="btn btn-outline">⬆️ 匯入還原</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
+        </div>
+        <button type="button" id="btnClearAllData" class="btn btn-danger-soft btn-block btn-sm">清空此裝置資料（全部歸零）</button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="view-itinerary">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>每日行程</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="view-places">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>已存地點</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="view-notes">
+        <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>資訊蒐集</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="view-budget">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>支出同步</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 彈窗 1：新增 / 編輯行程與記帳 -->
+  <div id="modalItinerary" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="itineraryModalTitle">新增行程 / 支出</h3>
+        <button type="button" class="close-btn" data-close="modalItinerary">✕</button>
+      </div>
+      <form id="itineraryForm">
+        <input type="hidden" id="itItemId" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="itDayId">日期</label>
+            <select id="itDayId" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itTime">時間</label>
+            <input type="time" id="itTime" class="form-control" value="10:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="itName">地點 / 項目名稱 *</label>
+          <input type="text" id="itName" class="form-control" placeholder="例如：Klook 水族館門票、暖暮拉麵" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">幣別選擇</label>
+            <input type="hidden" id="itCurrency" value="JPY" />
+            <div class="currency-toggle">
+              <button type="button" class="currency-opt active-jpy" id="itCurrJpy">日幣 ¥</button>
+              <button type="button" class="currency-opt" id="itCurrTwd">台幣 NT$</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itCost">花費金額</label>
+            <input type="number" id="itCost" class="form-control" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="itCat">類別</label>
+            <select id="itCat" class="form-control">
+              <option value="景點">景點</option>
+              <option value="美食">美食</option>
+              <option value="購物">購物</option>
+              <option value="住宿">住宿</option>
+              <option value="交通">交通</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itQuery">Google Maps 搜尋字/網址</label>
+            <input type="text" id="itQuery" class="form-control" placeholder="選填，預設同名稱" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="itNote">備註（訂單編號 / MapCode / 注意事項）</label>
+          <textarea id="itNote" class="form-control" placeholder="記錄訂位代號、停車位置..."></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btnDeleteItinerary" class="btn btn-danger-soft" style="display: none;">刪除</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">儲存行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：新增 / 編輯已存地點 -->
+  <div id="modalPlace" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="placeModalTitle">新增已存地點</h3>
+        <button type="button" class="close-btn" data-close="modalPlace">✕</button>
+      </div>
+      <form id="placeForm">
+        <input type="hidden" id="plId" />
+        <input type="hidden" id="plLat" />
+        <input type="hidden" id="plLng" />
+        <input type="hidden" id="plExact" value="0" />
+
+        <div class="form-group">
+          <label class="form-label" for="plUrl">Google Maps 網址（若貼含座標的長網址會自動定位）</label>
+          <input type="text" id="plUrl" class="form-control" placeholder="貼上 Google Maps 網址或搜尋字" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="plName">地點名稱 *（含市鎮名如「名護、恩納、北谷」也會自動對位）</label>
+          <input type="text" id="plName" class="form-control" placeholder="例如：古宇利蝦蝦飯、暖暮拉麵 名護店" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="plCat">分類（決定地圖釘子顏色）</label>
+            <select id="plCat" class="form-control">
+              <option value="景點">景點 (海藍)</option>
+              <option value="美食">美食 (橘紅)</option>
+              <option value="購物">購物 (紫芋)</option>
+              <option value="住宿">住宿 (松綠)</option>
+              <option value="交通">交通 (岩灰)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="plArea">沖繩區域</label>
+            <select id="plArea" class="form-control">
+              <option value="南部/那霸">南部 / 那霸</option>
+              <option value="中部">中部 / 北谷恩納</option>
+              <option value="北部">北部 / 名護本部</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label class="form-label" for="plCoordsInput" style="margin: 0;">精準座標（或點右側直接在圖上點一下）</label>
+            <button type="button" id="btnTogglePicker" class="btn btn-soft btn-sm" style="min-height: 30px; padding: 3px 10px; font-size: 12px;">📍 在圖上點選</button>
+          </div>
+          <input type="text" id="plCoordsInput" class="form-control" placeholder="例：26.6943, 127.8779" />
+          <div style="font-size: 12px; color: var(--primary); margin-top: 4px;" id="plCoordsStatus"></div>
+
+          <div id="pickerMapWrap" class="picker-map-wrap">
+            <div class="map-zoom-controls" style="top: 6px; right: 6px;">
+              <button type="button" class="zoom-btn" id="btnPickerZoomIn" style="width: 32px; height: 32px; font-size: 15px;">＋</button>
+              <button type="button" class="zoom-btn" id="btnPickerZoomOut" style="width: 32px; height: 32px; font-size: 15px;">－</button>
+            </div>
+            <div class="map-zoom-badge" style="bottom: 6px; left: 6px;">拖曳移動・點一下放置釘子</div>
+            <svg id="pickerSvg" class="picker-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+              <g id="pickerBaseLayer"></g>
+              <g id="pickerPinGroup"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="plNote">備註 / MapCode / 營業時間</label>
+          <textarea id="plNote" class="form-control" placeholder="例如：MapCode、必點菜單"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btnDeletePlace" class="btn btn-danger-soft" style="display: none;">刪除</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">儲存地點</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：快速排入行程 -->
+  <div id="modalQuickSchedule" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">排入每日行程</h3>
+        <button type="button" class="close-btn" data-close="modalQuickSchedule">✕</button>
+      </div>
+      <form id="quickScheduleForm">
+        <input type="hidden" id="qsPlaceId" />
+        <div style="padding: 12px; background: var(--primary-light); border-radius: var(--radius-md); margin-bottom: 14px;">
+          <div style="font-size: 12px; color: var(--primary); font-weight: 700;">將加入地點</div>
+          <div style="font-size: 16px; font-weight: 700;" id="qsPlaceTitle"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="qsDayId">選擇哪一天</label>
+            <select id="qsDayId" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qsTime">預計時間</label>
+            <input type="time" id="qsTime" class="form-control" value="11:00" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">幣別</label>
+            <input type="hidden" id="qsCurrency" value="JPY" />
+            <div class="currency-toggle">
+              <button type="button" class="currency-opt active-jpy" id="qsCurrJpy">日幣 ¥</button>
+              <button type="button" class="currency-opt" id="qsCurrTwd">台幣 NT$</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qsCost">預估花費</label>
+            <input type="number" id="qsCost" class="form-control" min="0" value="0" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">確認加入行程</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：新增天數 -->
+  <div id="modalDay" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">新增旅遊天數</h3>
+        <button type="button" class="close-btn" data-close="modalDay">✕</button>
+      </div>
+      <form id="dayForm">
+        <div class="form-group">
+          <label class="form-label" for="newDayLabel">日期標籤（例如：Day 4）</label>
+          <input type="text" id="newDayLabel" class="form-control" placeholder="Day 4" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newDaySub">副標題 / 日期（例如：5/20 週三）</label>
+          <input type="text" id="newDaySub" class="form-control" placeholder="選填" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newDayTheme">當日主題（例如：北部水族館）</label>
+          <input type="text" id="newDayTheme" class="form-control" placeholder="選填" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">新增這一天</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：綁定 Google Maps 清單連結 -->
+  <div id="modalGmapList" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">綁定 Google Maps 分享清單</h3>
+        <button type="button" class="close-btn" data-close="modalGmapList">✕</button>
+      </div>
+      <form id="gmapListForm">
+        <p style="font-size: 13px; color: var(--text-sub); margin: 0 0 14px;">
+          打開手機 Google Maps App →「已儲存」→ 點選您的清單右上角「分享」→ 複製連結並貼在下方：
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="glName">清單名稱 *</label>
+          <input type="text" id="glName" class="form-control" placeholder="例如：我的沖繩美食清單" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="glUrl">Google Maps 分享網址 *</label>
+          <input type="url" id="glUrl" class="form-control" placeholder="https://maps.app.goo.gl/..." required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">儲存清單連結</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 6：新增 / 編輯情報筆記 -->
+  <div id="modalWebNote" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="webNoteModalTitle">新增情報 / 網頁筆記</h3>
+        <button type="button" class="close-btn" data-close="modalWebNote">✕</button>
+      </div>
+      <form id="webNoteForm">
+        <input type="hidden" id="wnId" />
+        <div class="form-group">
+          <label class="form-label" for="wnTitle">標題 / 資訊主題 *</label>
+          <input type="text" id="wnTitle" class="form-control" placeholder="例如：唐吉訶德折價券、沖繩租車必備文件" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="wnCat">分類</label>
+            <select id="wnCat" class="form-control">
+              <option value="行前攻略">行前攻略</option>
+              <option value="美食推薦">美食推薦</option>
+              <option value="景點交通">景點交通</option>
+              <option value="購物優惠">購物優惠</option>
+              <option value="票券訂單">票券訂單</option>
+              <option value="其他筆記">其他筆記</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="wnPinned">置頂顯示</label>
+            <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600;">
+              <input type="checkbox" id="wnPinned" style="width: 18px; height: 18px; accent-color: var(--accent);" />
+              <span>📌 置頂於最上方</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wnUrl">相關網頁網址（選填）</label>
+          <input type="text" id="wnUrl" class="form-control" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wnContent">蒐集內容 / 筆記重點</label>
+          <textarea id="wnContent" class="form-control" style="min-height: 130px;" placeholder="貼上網路文章重點、營業時間、折扣碼、注意事項..."></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btnDeleteNote" class="btn btn-danger-soft" style="display: none;">刪除</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">儲存情報</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 7：Google 試算表雲端同步設定 -->
+  <div id="modalCloudSync" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">☁️ Google 試算表雲端同步</h3>
+        <button type="button" class="close-btn" data-close="modalCloudSync">✕</button>
+      </div>
+      <form id="cloudSyncForm">
+        <div class="form-group">
+          <label class="form-label" for="csUrl">Apps Script 部署網址（結尾為 /exec）</label>
+          <input type="url" id="csUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600;">
+            <input type="checkbox" id="csAutoSync" style="width: 18px; height: 18px; accent-color: var(--primary);" />
+            <span>開啟自動同步（開啟時檢查更新＋修改後自動上傳）</span>
+          </label>
+        </div>
+        <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;" id="csDetailStatus">尚未設定雲端網址</div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-bottom: 12px;">儲存同步設定</button>
+        <div style="border-top: 1px dashed var(--border); padding-top: 14px;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px;">手動即時同步（可強制指定方向）：</div>
+          <div class="action-row">
+            <button type="button" id="btnModalPush" class="btn btn-twd">⬆️ 上傳覆蓋雲端</button>
+            <button type="button" id="btnModalPull" class="btn btn-soft">⬇️ 下載覆蓋本機</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'okinawa_trip_notebook_v2';
+      const CLOUD_CFG_KEY = 'okinawa_cloud_config_v1';
+
+      // 真實經緯度投影參數 (精準對應沖繩本島與離島)
+      const BASE_W = 320, BASE_H = 400;
+      const LNG_MIN = 127.58, LNG_SPAN = 0.80;
+      const LAT_MAX = 26.91, LAT_SPAN = 0.88;
+
+      function projectToSvg(lat, lng) {
+        const x = ((lng - LNG_MIN) / LNG_SPAN) * 280 + 20;
+        const y = ((LAT_MAX - lat) / LAT_SPAN) * 360 + 20;
+        return { x: Math.max(8, Math.min(BASE_W - 8, x)), y: Math.max(8, Math.min(BASE_H - 8, y)) };
+      }
+
+      function svgToLatLng(x, y) {
+        const lng = ((x - 20) / 280) * LNG_SPAN + LNG_MIN;
+        const lat = LAT_MAX - ((y - 20) / 360) * LAT_SPAN;
+        return { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+      }
+
+      // 沖繩本島真實 GPS 海岸線轉折點（順時針，確保地圖與圖釘 100% 吻合）
+      const OKINAWA_COASTLINE = [
+        [26.873, 128.264], [26.854, 128.295], [26.742, 128.322], [26.712, 128.292],
+        [26.645, 128.208], [26.601, 128.141], [26.545, 128.055], [26.481, 127.988],
+        [26.449, 127.932], [26.428, 127.829], [26.382, 127.855], [26.338, 127.893],
+        [26.306, 127.916], [26.310, 127.848], [26.278, 127.801], [26.240, 127.775],
+        [26.201, 127.760], [26.178, 127.798], [26.173, 127.828], [26.140, 127.795],
+        [26.108, 127.723], [26.077, 127.672], [26.125, 127.663], [26.165, 127.651],
+        [26.204, 127.644], [26.222, 127.670], [26.263, 127.698], [26.283, 127.730],
+        [26.316, 127.755], [26.340, 127.743], [26.411, 127.717], [26.441, 127.712],
+        [26.444, 127.771], [26.498, 127.852], [26.505, 127.850], [26.533, 127.917],
+        [26.588, 127.981], [26.608, 127.921], [26.648, 127.882], [26.709, 127.878],
+        [26.687, 127.997], [26.642, 128.012], [26.697, 128.117], [26.742, 128.173],
+        [26.820, 128.220]
+      ];
+
+      const OKINAWA_ISLANDS = [
+        { name: '古宇利島', lat: 26.705, lng: 128.022, r: 4.5 },
+        { name: '屋我地島', lat: 26.663, lng: 128.015, r: 4.2 },
+        { name: '瀨底島', lat: 26.645, lng: 127.862, r: 3.0 },
+        { name: '平安座島', lat: 26.342, lng: 127.951, r: 3.2 },
+        { name: '宮城島', lat: 26.365, lng: 127.984, r: 3.2 },
+        { name: '伊計島', lat: 26.392, lng: 127.998, r: 2.5 },
+        { name: '濱比嘉島', lat: 26.318, lng: 127.958, r: 2.8 },
+        { name: '瀨長島', lat: 26.176, lng: 127.641, r: 2.3 },
+        { name: '奧武島', lat: 26.130, lng: 127.772, r: 2.2 }
+      ];
+
+      const OKINAWA_EXPRESSWAY = [
+        [26.551, 127.967], [26.475, 127.935], [26.425, 127.825],
+        [26.335, 127.798], [26.265, 127.752], [26.205, 127.728]
+      ];
+
+      function renderOkinawaBaseLayer(targetGroupId) {
+        const grp = document.getElementById(targetGroupId);
+        if (!grp) return;
+        const pathD = OKINAWA_COASTLINE.map((pt, i) => {
+          const p = projectToSvg(pt[0], pt[1]);
+          return (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }).join(' ') + ' Z';
+
+        const expD = OKINAWA_EXPRESSWAY.map((pt, i) => {
+          const p = projectToSvg(pt[0], pt[1]);
+          return (i === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }).join(' ');
+
+        const divNorthY = projectToSvg(26.55, 127.6).y.toFixed(1);
+        const divMidY = projectToSvg(26.25, 127.6).y.toFixed(1);
+
+        const nahaPt = projectToSvg(26.215, 127.685);
+        const chatanPt = projectToSvg(26.316, 127.765);
+        const onnaPt = projectToSvg(26.498, 127.862);
+        const nagoPt = projectToSvg(26.592, 127.985);
+        const kouriPt = projectToSvg(26.705, 128.022);
+
+        grp.innerHTML = `
+          <line x1="0" y1="${divNorthY}" x2="${BASE_W}" y2="${divNorthY}" stroke="#B2CFD8" stroke-dasharray="4 4" stroke-width="0.9"/>
+          <line x1="0" y1="${divMidY}" x2="${BASE_W}" y2="${divMidY}" stroke="#B2CFD8" stroke-dasharray="4 4" stroke-width="0.9"/>
+          <text x="12" y="34" font-size="9.5" fill="#4D7C89" font-weight="700">北部・本部 / 名護</text>
+          <text x="12" y="${(Number(divNorthY) + 14).toFixed(1)}" font-size="9.5" fill="#4D7C89" font-weight="700">中部・恩納 / 北谷</text>
+          <text x="12" y="${(Number(divMidY) + 14).toFixed(1)}" font-size="9.5" fill="#4D7C89" font-weight="700">南部・那霸 / 糸滿</text>
+          <path d="${pathD}" fill="#F7F2E7" stroke="#8FB3BE" stroke-width="1.6" stroke-linejoin="round"/>
+          ${OKINAWA_ISLANDS.map(isl => {
+            const p = projectToSvg(isl.lat, isl.lng);
+            return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isl.r}" fill="#F7F2E7" stroke="#8FB3BE" stroke-width="1.1"/>`;
+          }).join('')}
+          <path d="${expD}" fill="none" stroke="#DEC5A2" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <text x="${(nahaPt.x + 6).toFixed(1)}" y="${(nahaPt.y + 3).toFixed(1)}" font-size="7.5" fill="#768084" font-weight="600">那霸</text>
+          <text x="${(chatanPt.x + 6).toFixed(1)}" y="${(chatanPt.y + 3).toFixed(1)}" font-size="7.5" fill="#768084" font-weight="600">北谷</text>
+          <text x="${(onnaPt.x + 6).toFixed(1)}" y="${(onnaPt.y + 3).toFixed(1)}" font-size="7.5" fill="#768084" font-weight="600">恩納</text>
+          <text x="${(nagoPt.x + 6).toFixed(1)}" y="${(nagoPt.y + 3).toFixed(1)}" font-size="7.5" fill="#768084" font-weight="600">名護</text>
+          <text x="${(kouriPt.x + 6).toFixed(1)}" y="${(kouriPt.y - 4).toFixed(1)}" font-size="6.8" fill="#768084" font-weight="600">古宇利</text>
+        `;
+      }
+
+      // 具體景點 + 全沖繩26市町村鄉鎮定位字典（越具體放越前面）
+      const OKINAWA_LANDMARKS = [
+        [['那霸機場', '那覇空港', 'naha airport'], 26.2048, 127.6458, '南部/那霸'],
+        [['國際通', '国際通り', 'kokusai'], 26.2153, 127.6845, '南部/那霸'],
+        [['第一牧志', '牧志公設'], 26.2145, 127.6884, '南部/那霸'],
+        [['暖暮', '牧志店'], 26.2161, 127.6879, '南部/那霸'],
+        [['傑克牛排', 'jack'], 26.2121, 127.6736, '南部/那霸'],
+        [['波上宮', '波之上海灘'], 26.2206, 127.6712, '南部/那霸'],
+        [['泊港', '泊いゆまち'], 26.2267, 127.6797, '南部/那霸'],
+        [['首里城'], 26.2170, 127.7195, '南部/那霸'],
+        [['新都心', 'omoromachi', 'dfs'], 26.2236, 127.6976, '南部/那霸'],
+        [['瀨長島', 'umikaji', '幸福鬆餅'], 26.1762, 127.6416, '南部/那霸'],
+        [['ashibinaa', '奧特萊斯'], 26.1592, 127.6562, '南部/那霸'],
+        [['iias', 'dmm'], 26.1563, 127.6512, '南部/那霸'],
+        [['糸滿魚市場'], 26.1352, 127.6619, '南部/那霸'],
+        [['玉泉洞', '沖繩世界', 'おきなわワールド'], 26.1394, 127.7503, '南部/那霸'],
+        [['奧武島', '中本鮮魚'], 26.1302, 127.7725, '南部/那霸'],
+        [['濱邊的茶屋', '浜辺の茶屋'], 26.1337, 127.7916, '南部/那霸'],
+        [['知念岬', '齋場御嶽'], 26.1731, 127.8266, '南部/那霸'],
+        [['parco'], 26.2624, 127.7019, '中部'],
+        [['港川', 'ohacorte'], 26.2654, 127.7372, '中部'],
+        [['美國村', '美浜', '日落海灘'], 26.3164, 127.7574, '中部'],
+        [['永旺', 'aeon', 'rycom', '來客夢'], 26.3143, 127.7963, '中部'],
+        [['勝連城'], 26.3304, 127.8789, '中部'],
+        [['海中道路', '濱比嘉', '伊計', '宮城島', '平安座'], 26.3420, 127.9510, '中部'],
+        [['殘波岬'], 26.4413, 127.7124, '中部'],
+        [['真榮田岬', '青之洞窟'], 26.4437, 127.7715, '中部'],
+        [['萬座毛', '万座毛'], 26.5049, 127.8502, '中部'],
+        [['部瀨名', 'busena'], 26.5269, 127.9163, '北部'],
+        [['許田'], 26.5515, 127.9675, '北部'],
+        [['乃我那霸'], 26.5968, 127.9773, '北部'],
+        [['鳳梨園'], 26.6177, 127.9718, '北部'],
+        [['岸本食堂'], 26.6477, 127.9160, '北部'],
+        [['junglia', 'jungrilia', '侏羅紀'], 26.6630, 127.9340, '北部'],
+        [['美麗海', '水族館', '海洋博', 'churaumi'], 26.6943, 127.8779, '北部'],
+        [['備瀨', '福木'], 26.7052, 127.8806, '北部'],
+        [['瀨底島'], 26.6450, 127.8620, '北部'],
+        [['心形岩', 'ティーヌ浜'], 26.7121, 128.0193, '北部'],
+        [['古宇利', '蝦蝦飯', 'kouri'], 26.7050, 128.0220, '北部'],
+        [['邊戶岬', '大石林山'], 26.8726, 128.2636, '北部'],
+        // 市町村鄉鎮層級對照（只要名稱或備註出現城鎮名就能對位）
+        [['國頭', '国頭', 'kunigami'], 26.742, 128.173, '北部'],
+        [['大宜味', 'ogimi'], 26.697, 128.117, '北部'],
+        [['東村', 'higashi'], 26.601, 128.141, '北部'],
+        [['今歸仁', '今帰仁', 'nakijin'], 26.691, 127.930, '北部'],
+        [['本部', 'motobu'], 26.655, 127.890, '北部'],
+        [['名護', 'nago'], 26.592, 127.977, '北部'],
+        [['宜野座', 'ginoza'], 26.481, 127.975, '中部'],
+        [['金武', 'kin'], 26.453, 127.921, '中部'],
+        [['恩納', 'onna'], 26.498, 127.854, '中部'],
+        [['讀谷', '読谷', 'yomitan'], 26.395, 127.745, '中部'],
+        [['嘉手納', 'kadena'], 26.357, 127.756, '中部'],
+        [['宇流麻', 'うるま', 'uruma'], 26.373, 127.855, '中部'],
+        [['沖繩市', '沖縄市', 'koza'], 26.334, 127.805, '中部'],
+        [['北谷', 'chatan'], 26.316, 127.762, '中部'],
+        [['北中城', 'kitanakagusuku'], 26.298, 127.795, '中部'],
+        [['中城', 'nakagusuku'], 26.269, 127.792, '中部'],
+        [['宜野灣', '宜野湾', 'ginowan'], 26.281, 127.758, '中部'],
+        [['浦添', 'urasoe'], 26.252, 127.721, '中部'],
+        [['西原', 'nishihara'], 26.224, 127.760, '南部/那霸'],
+        [['與那原', '与那原', 'yonabaru'], 26.201, 127.756, '南部/那霸'],
+        [['南風原', 'haebaru'], 26.197, 127.734, '南部/那霸'],
+        [['豐見城', '豊見城', 'tomigusuku'], 26.178, 127.674, '南部/那霸'],
+        [['南城', 'nanjo'], 26.161, 127.775, '南部/那霸'],
+        [['八重瀨', '八重瀬', 'yaese'], 26.143, 127.721, '南部/那霸'],
+        [['糸滿', '糸満', 'itoman'], 26.125, 127.675, '南部/那霸'],
+        [['那霸', '那覇', 'naha'], 26.215, 127.685, '南部/那霸']
+      ];
+
+      function getZeroData() {
+        return {
+          tripTitle: '沖繩旅行筆記',
+          updatedAt: 0,
+          activeDayId: 'd1',
+          days: [
+            { id: 'd1', label: 'Day 1', sub: '', theme: '' },
+            { id: 'd2', label: 'Day 2', sub: '', theme: '' },
+            { id: 'd3', label: 'Day 3', sub: '', theme: '' }
+          ],
+          itineraries: [],
+          savedPlaces: [],
+          gmapLists: [],
+          webNotes: []
+        };
+      }
+
+      let state = loadState();
+      let cloudCfg = loadCloudConfig();
+      let isSyncing = false;
+      let autoPushTimer = null;
+
+      let currentCatFilter = '全部';
+      let currentAreaFilter = '全部';
+      let searchKeyword = '';
+      let selectedRouteIds = [];
+      let selectedPlaceOnMap = null;
+      let mapViewMode = 'svg';
+      let noteCatFilter = '全部';
+      let noteSearchKeyword = '';
+      let expandedNoteIds = new Set();
+
+      let mapView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+      let pickerView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.itineraries)) {
+              if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
+              if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
+              if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+              if (typeof parsed.updatedAt !== 'number') parsed.updatedAt = Date.now();
+              return parsed;
+            }
+          }
+        } catch (e) { console.warn('讀取本機資料失敗', e); }
+        const empty = getZeroData();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(empty)); } catch (_) {}
+        return empty;
+      }
+
+      function loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              syncUrl: parsed.syncUrl || '',
+              autoSync: parsed.autoSync !== false,
+              hasUnsynced: Boolean(parsed.hasUnsynced),
+              lastSyncedAt: Number(parsed.lastSyncedAt) || 0
+            };
+          }
+        } catch (_) {}
+        return { syncUrl: '', autoSync: true, hasUnsynced: false, lastSyncedAt: 0 };
+      }
+
+      function saveCloudConfig() {
+        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (_) {}
+        renderSyncStatus();
+      }
+
+      function saveState(nextState = state, markDirty = true) {
+        if (markDirty) {
+          nextState.updatedAt = Date.now();
+          if (cloudCfg.syncUrl) {
+            cloudCfg.hasUnsynced = true;
+            saveCloudConfig();
+          }
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState)); }
+        catch (e) { showToast('⚠️ 瀏覽器儲存空間不足或受限'); }
+        if (markDirty && cloudCfg.syncUrl && cloudCfg.autoSync) scheduleAutoPush();
+      }
+
+      // ==========================================
+      // Google 試算表雲端同步
+      // ==========================================
+      function scheduleAutoPush() {
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => {
+          if (navigator.onLine && cloudCfg.syncUrl && cloudCfg.hasUnsynced) pushToCloud({ silent: true });
+        }, 1500);
+      }
+
+      async function pushToCloud({ silent = false } = {}) {
+        if (!cloudCfg.syncUrl) { if (!silent) openCloudModal(); return; }
+        if (isSyncing) return;
+        isSyncing = true;
+        renderSyncStatus();
+        try {
+          const ts = state.updatedAt || Date.now();
+          state.updatedAt = ts;
+          const summary = `行程:${state.itineraries.length} 地點:${state.savedPlaces.length} 情報:${state.webNotes.length}`;
+          const res = await fetch(cloudCfg.syncUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ payload: JSON.stringify(state), updatedAt: ts, summary })
+          });
+          const json = await res.json();
+          if (!json || !json.ok) throw new Error((json && json.error) || '寫入失敗');
+          cloudCfg.hasUnsynced = false;
+          cloudCfg.lastSyncedAt = Date.now();
+          saveCloudConfig();
+          if (!silent) showToast('☁️ 已上傳同步到 Google 試算表！');
+        } catch (err) {
+          if (!silent) alert('上傳失敗：請確認網路連線，或檢查試算表部署權限是否設為「所有人」。\n錯誤：' + err.message);
+        } finally {
+          isSyncing = false;
+          renderSyncStatus();
+        }
+      }
+
+      async function pullFromCloud({ silent = false, force = false } = {}) {
+        if (!cloudCfg.syncUrl) { if (!silent) openCloudModal(); return; }
+        if (isSyncing) return;
+        if (!force && cloudCfg.hasUnsynced) {
+          if (!silent) {
+            if (!confirm('這台裝置上有尚未上傳到雲端的修改，確定要用雲端資料覆蓋嗎？')) return;
+          } else { return; }
+        }
+        isSyncing = true;
+        renderSyncStatus();
+        try {
+          const sep = cloudCfg.syncUrl.includes('?') ? '&' : '?';
+          const res = await fetch(cloudCfg.syncUrl + sep + 't=' + Date.now(), { method: 'GET', redirect: 'follow' });
+          const json = await res.json();
+          if (!json || !json.ok) throw new Error((json && json.error) || '讀取失敗');
+          if (!json.data) {
+            if (!silent) showToast('雲端試算表目前是空的，請先按「上傳」');
+            return;
+          }
+          const cloudUpdatedAt = Number(json.updatedAt) || 0;
+          const localUpdatedAt = Number(state.updatedAt) || 0;
+          if (!force && cloudUpdatedAt <= localUpdatedAt && localUpdatedAt > 0) {
+            cloudCfg.lastSyncedAt = Date.now();
+            saveCloudConfig();
+            return;
+          }
+          const parsed = JSON.parse(json.data);
+          if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.itineraries)) throw new Error('雲端資料格式不正確');
+          if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
+          if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
+          if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+
+          state = parsed;
+          cloudCfg.hasUnsynced = false;
+          cloudCfg.lastSyncedAt = Date.now();
+          saveState(state, false);
+          saveCloudConfig();
+          renderAll();
+          showToast('🔄 已從 Google 試算表載入最新資料！');
+        } catch (err) {
+          if (!silent) alert('下載失敗：請確認網路連線或試算表部署網址是否正確。\n錯誤：' + err.message);
+        } finally {
+          isSyncing = false;
+          renderSyncStatus();
+        }
+      }
+
+      function fmtTimeAgo(ts) {
+        if (!ts) return '尚未同步';
+        const d = new Date(ts);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function renderSyncStatus() {
+        const pill = document.getElementById('headerSyncBtn');
+        const pillTxt = document.getElementById('headerSyncText');
+        const budgetTxt = document.getElementById('budgetSyncStatusText');
+        const detailTxt = document.getElementById('csDetailStatus');
+        pill.classList.remove('synced', 'dirty', 'syncing');
+
+        if (!cloudCfg.syncUrl) {
+          pillTxt.textContent = '☁️ 綁定';
+          budgetTxt.textContent = '尚未綁定 Google 試算表網址（點「設定」貼上即可跨裝置同步）';
+          detailTxt.textContent = '尚未設定雲端網址';
+          return;
+        }
+        if (isSyncing) {
+          pill.classList.add('syncing');
+          pillTxt.textContent = '同步中...';
+          budgetTxt.textContent = '⏳ 正在與 Google 試算表同步中...';
+          detailTxt.textContent = '⏳ 同步處理中...';
+        } else if (cloudCfg.hasUnsynced) {
+          pill.classList.add('dirty');
+          pillTxt.textContent = '☁️ 待上傳';
+          budgetTxt.textContent = `⚠️ 本機有未同步的更新（上次同步：${fmtTimeAgo(cloudCfg.lastSyncedAt)}）`;
+          detailTxt.textContent = `⚠️ 本機有新修改尚未上傳（上次同步：${fmtTimeAgo(cloudCfg.lastSyncedAt)}）`;
+        } else {
+          pill.classList.add('synced');
+          pillTxt.textContent = '☁️ 已同步';
+          budgetTxt.textContent = `✅ 已連線試算表（上次同步：${fmtTimeAgo(cloudCfg.lastSyncedAt)}）`;
+          detailTxt.textContent = `✅ 已連線（上次同步：${fmtTimeAgo(cloudCfg.lastSyncedAt)}）`;
+        }
+      }
+
+      function openCloudModal() {
+        document.getElementById('csUrl').value = cloudCfg.syncUrl || '';
+        document.getElementById('csAutoSync').checked = cloudCfg.autoSync !== false;
+        renderSyncStatus();
+        openModal('modalCloudSync');
+      }
+
+      // ==========================================
+      // 座標解析、地標比對、距離估算
+      // ==========================================
+      function extractCoordsFromText(text) {
+        if (!text) return null;
+        const s = String(text).trim();
+        let m = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        m = s.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        m = s.match(/[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        m = s.match(/^\s*(-?\d{1,2}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)\s*$/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+        return null;
+      }
+
+      function matchOkinawaLandmark(text) {
+        if (!text) return null;
+        const lower = text.toLowerCase();
+        for (const [keywords, lat, lng, area] of OKINAWA_LANDMARKS) {
+          if (keywords.some(kw => lower.includes(kw))) {
+            return { lat, lng, area };
+          }
+        }
+        return null;
+      }
+
+      function detectAreaByLat(lat) {
+        if (lat >= 26.55) return '北部';
+        if (lat >= 26.25) return '中部';
+        return '南部/那霸';
+      }
+
+      function approxCoordsByArea(area) {
+        const jitter = () => (Math.random() - 0.5) * 0.02;
+        if (area === '北部') return { lat: 26.592 + jitter(), lng: 127.977 + jitter() };
+        if (area === '中部') return { lat: 26.320 + jitter(), lng: 127.765 + jitter() };
+        return { lat: 26.215 + jitter(), lng: 127.685 + jitter() };
+      }
+
+      function haversineKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function estimateMultiRouteStats(places) {
+        if (places.length < 2) return null;
+        let totalRoadKm = 0;
+        for (let i = 0; i < places.length - 1; i++) {
+          const p1 = places[i], p2 = places[i + 1];
+          const c1 = (p1.lat && p1.lng) ? p1 : approxCoordsByArea(p1.area);
+          const c2 = (p2.lat && p2.lng) ? p2 : approxCoordsByArea(p2.area);
+          totalRoadKm += haversineKm(c1.lat, c1.lng, c2.lat, c2.lng) * 1.32;
+        }
+        const mins = Math.max(5, Math.round((totalRoadKm / 38) * 60) + (places.length - 1) * 3);
+        const hr = Math.floor(mins / 60);
+        const minRest = mins % 60;
+        const timeStr = hr > 0 ? `${hr} 小時 ${minRest} 分` : `${mins} 分鐘`;
+        return { km: Math.round(totalRoadKm * 10) / 10, timeStr };
+      }
+
+      // ==========================================
+      // SVG 地圖縮放與平移控制
+      // ==========================================
+      function clampViewBox(v) {
+        v.w = Math.max(64, Math.min(BASE_W, v.w));
+        v.h = v.w * (BASE_H / BASE_W);
+        v.x = Math.max(0, Math.min(BASE_W - v.w, v.x));
+        v.y = Math.max(0, Math.min(BASE_H - v.h, v.y));
+        return v;
+      }
+
+      function applyMainMapViewBox() {
+        clampViewBox(mapView);
+        const svg = document.getElementById('okinawaSvg');
+        svg.setAttribute('viewBox', `${mapView.x.toFixed(2)} ${mapView.y.toFixed(2)} ${mapView.w.toFixed(2)} ${mapView.h.toFixed(2)}`);
+        const zoom = BASE_W / mapView.w;
+        document.getElementById('mapZoomBadge').textContent = `${zoom.toFixed(1)}x · 拖曳或滾輪縮放`;
+        renderSvgPinsOnly();
+      }
+
+      function zoomMainMap(factor, centerSvgX, centerSvgY) {
+        const cx = centerSvgX !== undefined ? centerSvgX : (mapView.x + mapView.w / 2);
+        const cy = centerSvgY !== undefined ? centerSvgY : (mapView.y + mapView.h / 2);
+        const newW = Math.max(64, Math.min(BASE_W, mapView.w / factor));
+        const ratio = newW / mapView.w;
+        mapView.x = cx - (cx - mapView.x) * ratio;
+        mapView.y = cy - (cy - mapView.y) * ratio;
+        mapView.w = newW;
+        applyMainMapViewBox();
+      }
+
+      function focusMapOnCoords(lat, lng, targetZoom = 2.4) {
+        const pt = projectToSvg(lat, lng);
+        const w = BASE_W / targetZoom;
+        const h = BASE_H / targetZoom;
+        mapView.w = w;
+        mapView.h = h;
+        mapView.x = pt.x - w / 2;
+        mapView.y = pt.y - h / 2;
+        applyMainMapViewBox();
+      }
+
+      function clientToSvgPoint(svgEl, view, clientX, clientY) {
+        const rect = svgEl.getBoundingClientRect();
+        // 考量 preserveAspectRatio="xMidYMid meet" 在不同寬高比容器的真實映射
+        const scale = Math.min(rect.width / view.w, rect.height / view.h);
+        const renderedW = view.w * scale;
+        const renderedH = view.h * scale;
+        const offsetX = (rect.width - renderedW) / 2;
+        const offsetY = (rect.height - renderedH) / 2;
+        return {
+          x: view.x + (clientX - rect.left - offsetX) / scale,
+          y: view.y + (clientY - rect.top - offsetY) / scale
+        };
+      }
+
+      function clientDeltaToSvgDelta(svgEl, view, dx, dy) {
+        const rect = svgEl.getBoundingClientRect();
+        const scale = Math.min(rect.width / view.w, rect.height / view.h);
+        return { dx: dx / scale, dy: dy / scale };
+      }
+
+      // ==========================================
+      // 一般工具函式
+      // ==========================================
+      function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      function esc(str) {
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtJPY(num) { return '¥' + Math.round(Number(num) || 0).toLocaleString('en-US'); }
+      function fmtTWD(num) { return 'NT$' + Math.round(Number(num) || 0).toLocaleString('en-US'); }
+
+      function sumByCurrency(items) {
+        return items.reduce((acc, it) => {
+          const val = Number(it.cost) || 0;
+          if ((it.currency || 'JPY') === 'TWD') acc.twd += val;
+          else acc.jpy += val;
+          return acc;
+        }, { jpy: 0, twd: 0 });
+      }
+
+      function isHttpUrl(str) { return /^https?:\/\//i.test((str || '').trim()); }
+      function normalizeWebUrl(str) {
+        const s = (str || '').trim();
+        if (!s) return '';
+        if (isHttpUrl(s)) return s;
+        if (/^[\w.-]+\.[a-z]{2,}/i.test(s)) return 'https://' + s;
+        return '';
+      }
+      function getDomainLabel(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return url; }
+      }
+      function buildGmapLink(queryOrUrl, fallbackName) {
+        const val = (queryOrUrl || '').trim();
+        if (isHttpUrl(val)) return val;
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(val || fallbackName || 'Okinawa');
+      }
+      function buildGmapEmbedUrl(query) {
+        return 'https://maps.google.com/maps?q=' + encodeURIComponent(query || 'Okinawa') + '&t=&z=13&ie=UTF8&iwloc=&output=embed';
+      }
+      function buildGmapRouteUrl(queries) {
+        const clean = queries.filter(Boolean).map(q => encodeURIComponent(q.trim()));
+        if (clean.length === 0) return null;
+        if (clean.length === 1) return buildGmapLink(queries[0]);
+        return 'https://www.google.com/maps/dir/' + clean.join('/');
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+      function copyToClipboard(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('已複製內容')).catch(() => fallbackCopy(text));
+        } else { fallbackCopy(text); }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('已複製內容'); } catch (_) { showToast('無法自動複製，請手動選取'); }
+        document.body.removeChild(ta);
+      }
+      function getCategoryColor(cat) {
+        switch (cat) {
+          case '景點': return '#216E7D';
+          case '美食': return '#C8644B';
+          case '購物': return '#88589C';
+          case '住宿': return '#467A56';
+          default: return '#5B6770';
+        }
+      }
+      function setCurrencyToggle(hiddenId, jpyBtnId, twdBtnId, curr) {
+        const c = curr === 'TWD' ? 'TWD' : 'JPY';
+        document.getElementById(hiddenId).value = c;
+        document.getElementById(jpyBtnId).classList.toggle('active-jpy', c === 'JPY');
+        document.getElementById(twdBtnId).classList.toggle('active-twd', c === 'TWD');
+      }
+
+      // ==========================================
+      // 畫面渲染
+      // ==========================================
+      function renderAll() {
+        renderHeader();
+        renderSyncStatus();
+        renderItineraryView();
+        renderPlacesView();
+        renderNotesView();
+        renderBudgetView();
+      }
+
+      function renderHeader() {
+        document.getElementById('tripTitleBtn').textContent = state.tripTitle || '沖繩旅行筆記';
+        const totals = sumByCurrency(state.itineraries);
+        document.getElementById('headerTotalJPY').textContent = fmtJPY(totals.jpy);
+        document.getElementById('headerTotalTWD').textContent = fmtTWD(totals.twd);
+      }
+
+      function renderItineraryView() {
+        if (!state.days.some(d => d.id === state.activeDayId) && state.days.length > 0) {
+          state.activeDayId = state.days[0].id;
+        }
+        const strip = document.getElementById('dateStrip');
+        strip.innerHTML = state.days.map(d => `
+          <button type="button" class="date-chip ${d.id === state.activeDayId ? 'active' : ''}" data-day-id="${esc(d.id)}">
+            <span>${esc(d.label)}</span>
+            ${d.sub ? `<span class="chip-sub">${esc(d.sub)}</span>` : ''}
+          </button>
+        `).join('') + `<button type="button" class="date-chip-add" id="btnAddDay" title="新增天數">＋</button>`;
+
+        const activeDay = state.days.find(d => d.id === state.activeDayId);
+        const dayItems = state.itineraries.filter(it => it.dayId === state.activeDayId).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const dayTotals = sumByCurrency(dayItems);
+        const doneCount = dayItems.filter(it => it.done).length;
+
+        if (activeDay) {
+          document.getElementById('currentDayTitle').textContent = activeDay.label + (activeDay.theme ? ` · ${activeDay.theme}` : '');
+          document.getElementById('currentDayMeta').textContent = dayItems.length === 0 ? '尚無行程・點擊下方按鈕新增' : `共 ${dayItems.length} 個行程（已完成 ${doneCount}）`;
+        }
+        document.getElementById('currentDayJPY').textContent = fmtJPY(dayTotals.jpy);
+        document.getElementById('currentDayTWD').textContent = fmtTWD(dayTotals.twd);
+
+        const listEl = document.getElementById('timelineList');
+        if (dayItems.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size: 30px; margin-bottom: 8px;">🌺</div>
+              <div style="font-weight: 700; margin-bottom: 6px;">這一天目前是空的（花費 ¥0 / NT$0）</div>
+              <div style="font-size: 13px; margin-bottom: 14px;">可點擊上方「新增行程 / 記帳」，或從「已存地點」加入行程</div>
+              ${state.days.length > 1 ? `<button type="button" class="btn btn-danger-soft btn-sm" id="btnDeleteEmptyDay">刪除此空白天數</button>` : ''}
+            </div>`;
+          const delBtn = document.getElementById('btnDeleteEmptyDay');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.days = state.days.filter(d => d.id !== state.activeDayId);
+              state.activeDayId = state.days[0].id;
+              saveState();
+              renderAll();
+              showToast('已刪除空白天數');
+            });
+          }
+          return;
+        }
+
+        listEl.innerHTML = dayItems.map(item => {
+          const mapUrl = buildGmapLink(item.query, item.name);
+          const curr = (item.currency || 'JPY') === 'TWD' ? 'TWD' : 'JPY';
+          const costNum = Number(item.cost) || 0;
+          return `
+            <article class="itinerary-item ${item.done ? 'done' : ''}">
+              <div class="item-header">
+                <button type="button" class="check-btn" data-action="toggle-done" data-id="${esc(item.id)}" aria-label="標記完成">✓</button>
+                <div class="item-body">
+                  <div class="item-top-meta">
+                    <span class="item-time">${esc(item.time)}</span>
+                    <span class="cat-tag" data-cat="${esc(item.cat)}">${esc(item.cat)}</span>
+                  </div>
+                  <h3 class="item-name">${esc(item.name)}</h3>
+                  ${item.note ? `<p class="item-note">${esc(item.note)}</p>` : ''}
+                </div>
+                ${costNum > 0 ? `<div class="item-price ${curr.toLowerCase()}">${curr === 'TWD' ? fmtTWD(costNum) : fmtJPY(costNum)}</div>` : ''}
+              </div>
+              <div class="item-actions">
+                <a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="btn btn-soft">📍 Google 導航</a>
+                <button type="button" class="btn btn-outline" data-action="edit-itinerary" data-id="${esc(item.id)}">✏️ 編輯 / 記帳</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function getFilteredPlaces() {
+        const kw = searchKeyword.trim().toLowerCase();
+        return state.savedPlaces.filter(p => {
+          const matchCat = currentCatFilter === '全部' || p.cat === currentCatFilter;
+          const matchArea = currentAreaFilter === '全部' || p.area === currentAreaFilter;
+          const matchKw = !kw ||
+            (p.name && p.name.toLowerCase().includes(kw)) ||
+            (p.note && p.note.toLowerCase().includes(kw)) ||
+            (p.area && p.area.toLowerCase().includes(kw));
+          return matchCat && matchArea && matchKw;
+        });
+      }
+
+      function renderSvgPinsOnly() {
+        const filtered = getFilteredPlaces();
+        const zoom = BASE_W / mapView.w;
+        const scaleInv = 1 / Math.pow(zoom, 0.72);
+        const baseR = 5.5 * scaleInv;
+        const selR = 7.5 * scaleInv;
+        const strokeW = 1.8 * scaleInv;
+        const fontSize = Math.max(3.5, 9 * scaleInv);
+
+        const pinsLayer = document.getElementById('svgPinsLayer');
+        pinsLayer.innerHTML = filtered.map(p => {
+          const coords = (p.lat && p.lng) ? { lat: p.lat, lng: p.lng } : approxCoordsByArea(p.area);
+          const pt = projectToSvg(coords.lat, coords.lng);
+          const color = getCategoryColor(p.cat);
+          const isSelected = selectedPlaceOnMap && selectedPlaceOnMap.id === p.id;
+          const showLabel = isSelected || zoom >= 1.8;
+          const dashAttr = p.exactCoords ? '' : `stroke-dasharray="${(2 * scaleInv).toFixed(2)} ${(1.5 * scaleInv).toFixed(2)}"`;
+          return `
+            <g class="map-pin" data-place-id="${esc(p.id)}" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})">
+              ${isSelected ? `<circle r="${(14 * scaleInv).toFixed(2)}" fill="${color}" opacity="0.24"></circle>` : ''}
+              <circle r="${(isSelected ? selR : baseR).toFixed(2)}" fill="${color}" stroke="#FFFFFF" stroke-width="${strokeW.toFixed(2)}" ${dashAttr}></circle>
+              ${showLabel ? `<text y="${(-9 * scaleInv).toFixed(2)}" text-anchor="middle" font-size="${fontSize.toFixed(2)}" font-weight="700" fill="#1E2426" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: ${(2.6 * scaleInv).toFixed(2)}px;">${esc(p.name)}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+      }
+
+      function renderPlacesView() {
+        const gmapListsWrap = document.getElementById('gmapListsContainer');
+        gmapListsWrap.innerHTML = state.gmapLists.map(gl => `
+          <div class="gmap-list-row">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📌 ${esc(gl.name)}</div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-shrink: 0;">
+              <a href="${esc(gl.url)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">開啟</a>
+              <button type="button" class="btn btn-outline btn-sm" data-del-glist="${esc(gl.id)}" aria-label="移除">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        const filtered = getFilteredPlaces();
+        renderSvgPinsOnly();
+
+        const target = selectedPlaceOnMap || filtered[0] || null;
+        const bannerName = document.getElementById('bannerPlaceName');
+        const bannerDesc = document.getElementById('bannerPlaceDesc');
+        const bannerLink = document.getElementById('bannerGmapLink');
+        if (target) {
+          bannerName.textContent = `${target.name}（${target.cat}）`;
+          const coordText = (target.lat && target.lng) ? ` · ${Number(target.lat).toFixed(3)},${Number(target.lng).toFixed(3)}` : '';
+          bannerDesc.textContent = `${target.area}${coordText}${target.note ? ' · ' + target.note : ''}`;
+          bannerLink.href = buildGmapLink(target.url || target.query, target.name);
+        } else {
+          bannerName.textContent = '尚無已存地點';
+          bannerDesc.textContent = '可點擊「＋ 新增地點」或從 Google Maps 匯入';
+          bannerLink.href = 'https://www.google.com/maps/@26.38,127.82,10z';
+        }
+
+        if (mapViewMode === 'gmap') {
+          const iframe = document.getElementById('gmapIframe');
+          const desiredSrc = buildGmapEmbedUrl(target ? (target.query || target.name) : 'Okinawa');
+          if (iframe.getAttribute('src') !== desiredSrc) iframe.setAttribute('src', desiredSrc);
+        }
+
+        const listEl = document.getElementById('savedPlacesList');
+        if (state.savedPlaces.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size: 30px; margin-bottom: 8px;">📍</div>
+              <div style="font-weight: 700; margin-bottom: 6px;">尚未建立收藏地點</div>
+              <div style="font-size: 13px;">可點擊上方「＋ 新增地點」、綁定 Google Maps 清單連結，或匯入 Takeout 清單。</div>
+            </div>`;
+        } else if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">沒有符合篩選條件的地點 🌴</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(p => {
+            const isChecked = selectedRouteIds.includes(p.id);
+            const gmapUrl = buildGmapLink(p.url || p.query, p.name);
+            return `
+              <div class="place-card ${isChecked ? 'selected-route' : ''}">
+                <div class="place-top">
+                  <label class="place-check-label">
+                    <input type="checkbox" class="place-checkbox" data-route-id="${esc(p.id)}" ${isChecked ? 'checked' : ''} />
+                    <div style="min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
+                        <span class="cat-tag" data-cat="${esc(p.cat)}">${esc(p.cat)}</span>
+                        <span style="font-size: 12px; color: var(--text-sub);">${esc(p.area)}</span>
+                        ${p.exactCoords
+                          ? `<span style="font-size: 10px; color: var(--twd-color); font-weight: 700;">● 精準座標</span>`
+                          : `<span style="font-size: 10px; color: var(--accent); font-weight: 700;">○ 估計位置(可編輯點選)</span>`}
+                      </div>
+                      <div style="font-size: 16px; font-weight: 700; color: var(--text-main);">${esc(p.name)}</div>
+                    </div>
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="focus-map" data-id="${esc(p.id)}">📌 定位</button>
+                </div>
+                ${p.note ? `<div style="font-size: 13px; color: var(--text-sub); margin: 8px 0 0 32px;">${esc(p.note)}</div>` : ''}
+                <div class="item-actions" style="margin-top: 10px;">
+                  <a href="${esc(gmapUrl)}" target="_blank" rel="noopener" class="btn btn-soft">🗺️ 開啟地圖</a>
+                  <button type="button" class="btn btn-primary" data-action="quick-schedule" data-id="${esc(p.id)}">＋ 排入行程</button>
+                  <button type="button" class="btn btn-outline" style="flex: 0 0 auto;" data-action="edit-place" data-id="${esc(p.id)}" aria-label="編輯">✏️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const routeBar = document.getElementById('routeFloatingBar');
+        const checkedPlaces = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean);
+        document.getElementById('selectedRouteCount').textContent = checkedPlaces.length;
+        const etaEl = document.getElementById('selectedRouteEta');
+        if (checkedPlaces.length >= 2) {
+          const stats = estimateMultiRouteStats(checkedPlaces);
+          etaEl.textContent = `約 ${stats.km} km · 預估車程約 ${stats.timeStr}`;
+        } else {
+          etaEl.textContent = '再選 1 個地點可估算距離與車程';
+        }
+        routeBar.classList.toggle('visible', checkedPlaces.length > 0);
+      }
+
+      function renderNotesView() {
+        const countEl = document.getElementById('notesSummaryCount');
+        countEl.textContent = state.webNotes.length === 0
+          ? '蒐集網路攻略、優惠券、訂票連結與筆記'
+          : `共蒐集 ${state.webNotes.length} 則情報與筆記`;
+
+        const kw = noteSearchKeyword.trim().toLowerCase();
+        const filtered = state.webNotes
+          .filter(n => {
+            const matchCat = noteCatFilter === '全部' || n.cat === noteCatFilter;
+            const matchKw = !kw ||
+              (n.title && n.title.toLowerCase().includes(kw)) ||
+              (n.content && n.content.toLowerCase().includes(kw)) ||
+              (n.url && n.url.toLowerCase().includes(kw));
+            return matchCat && matchKw;
+          })
+          .sort((a, b) => {
+            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
+
+        const listEl = document.getElementById('webNotesList');
+        if (state.webNotes.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size: 30px; margin-bottom: 8px;">🔖</div>
+              <div style="font-weight: 700; margin-bottom: 6px;">還沒有蒐集任何網路情報</div>
+              <div style="font-size: 13px;">點擊右上角「＋ 新增情報」，把旅遊文章網址、優惠券或筆記重點收在這裡！</div>
+            </div>`;
+          return;
+        }
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">找不到符合條件的情報筆記 🔍</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(n => {
+          const validUrl = normalizeWebUrl(n.url);
+          const contentText = n.content || '';
+          const isLong = contentText.length > 150 || contentText.split('\n').length > 4;
+          const isExpanded = expandedNoteIds.has(n.id);
+          return `
+            <article class="note-card ${n.pinned ? 'pinned' : ''}">
+              <div class="note-head">
+                <div style="min-width: 0; flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span class="cat-tag" data-cat="${esc(n.cat)}">${esc(n.cat)}</span>
+                    ${n.pinned ? `<span style="font-size: 11px; font-weight: 700; color: var(--accent);">置頂</span>` : ''}
+                  </div>
+                  <h3 class="note-title">${esc(n.title)}</h3>
+                </div>
+                <button type="button" class="pin-btn ${n.pinned ? 'active' : ''}" data-note-action="toggle-pin" data-id="${esc(n.id)}" title="置頂/取消置頂">📌</button>
+              </div>
+              ${validUrl ? `<a href="${esc(validUrl)}" target="_blank" rel="noopener" class="note-url-box"><span>🔗</span><span class="note-url-text">${esc(getDomainLabel(validUrl))} · 點擊前往原網頁</span></a>` : ''}
+              ${contentText ? `<div class="note-content ${isLong && !isExpanded ? 'collapsed' : ''}">${esc(contentText)}</div>${isLong ? `<button type="button" class="note-expand-btn" data-note-action="toggle-expand" data-id="${esc(n.id)}">${isExpanded ? '▲ 收合內容' : '▼ 展開全文'}</button>` : ''}` : ''}
+              <div class="item-actions">
+                ${validUrl ? `<a href="${esc(validUrl)}" target="_blank" rel="noopener" class="btn btn-soft">🌐 開啟網頁</a>` : `<button type="button" class="btn btn-soft" data-note-action="copy-note" data-id="${esc(n.id)}">📋 複製內容</button>`}
+                ${validUrl && contentText ? `<button type="button" class="btn btn-outline" data-note-action="copy-note" data-id="${esc(n.id)}">📋 複製筆記</button>` : ''}
+                <button type="button" class="btn btn-outline" data-note-action="edit-note" data-id="${esc(n.id)}">✏️ 編輯</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderBudgetView() {
+        const totals = sumByCurrency(state.itineraries);
+        document.getElementById('budgetTotalJPY').textContent = fmtJPY(totals.jpy);
+        document.getElementById('budgetTotalTWD').textContent = fmtTWD(totals.twd);
+
+        const dailyRows = state.days.map(d => ({
+          label: d.label + (d.sub ? ` (${d.sub})` : ''),
+          ...sumByCurrency(state.itineraries.filter(i => i.dayId === d.id))
+        }));
+        const maxDayJpy = Math.max(1, ...dailyRows.map(r => r.jpy));
+        const maxDayTwd = Math.max(1, ...dailyRows.map(r => r.twd));
+
+        document.getElementById('dailyExpenseStats').innerHTML = dailyRows.map(r => `
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span>${esc(r.label)}</span>
+              <span style="font-variant-numeric: tabular-nums;">
+                <span style="color:var(--accent);">${fmtJPY(r.jpy)}</span> ·
+                <span style="color:var(--twd-color);">${fmtTWD(r.twd)}</span>
+              </span>
+            </div>
+            <div class="stat-bar-bg" style="gap: 2px;">
+              <div class="stat-bar-jpy" style="width:${r.jpy > 0 ? Math.max(4, Math.round((r.jpy / maxDayJpy) * 50)) : 0}%"></div>
+              <div class="stat-bar-twd" style="width:${r.twd > 0 ? Math.max(4, Math.round((r.twd / maxDayTwd) * 50)) : 0}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        const cats = ['住宿', '交通', '美食', '購物', '景點'];
+        const catRows = cats.map(c => ({ cat: c, ...sumByCurrency(state.itineraries.filter(i => i.cat === c)) }));
+        const maxCatJpy = Math.max(1, ...catRows.map(r => r.jpy));
+        const maxCatTwd = Math.max(1, ...catRows.map(r => r.twd));
+
+        document.getElementById('categoryExpenseStats').innerHTML = catRows.map(r => `
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span>${esc(r.cat)}</span>
+              <span style="font-variant-numeric: tabular-nums;">
+                <span style="color:var(--accent);">${fmtJPY(r.jpy)}</span> ·
+                <span style="color:var(--twd-color);">${fmtTWD(r.twd)}</span>
+              </span>
+            </div>
+            <div class="stat-bar-bg" style="gap: 2px;">
+              <div class="stat-bar-jpy" style="width:${r.jpy > 0 ? Math.max(4, Math.round((r.jpy / maxCatJpy) * 50)) : 0}%"></div>
+              <div class="stat-bar-twd" style="width:${r.twd > 0 ? Math.max(4, Math.round((r.twd / maxCatTwd) * 50)) : 0}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ==========================================
+      // 彈窗內嵌點選地圖（Picker SVG）
+      // ==========================================
+      function renderPickerPin() {
+        const lat = parseFloat(document.getElementById('plLat').value);
+        const lng = parseFloat(document.getElementById('plLng').value);
+        const isExact = document.getElementById('plExact').value === '1';
+        const grp = document.getElementById('pickerPinGroup');
+        const status = document.getElementById('plCoordsStatus');
+        if (!isNaN(lat) && !isNaN(lng)) {
+          const pt = projectToSvg(lat, lng);
+          const scaleInv = 1 / Math.pow(BASE_W / pickerView.w, 0.72);
+          grp.innerHTML = `
+            <g transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})">
+              <circle r="${(12 * scaleInv).toFixed(2)}" fill="#C8644B" opacity="0.25"></circle>
+              <circle r="${(6 * scaleInv).toFixed(2)}" fill="#C8644B" stroke="#FFFFFF" stroke-width="${(2 * scaleInv).toFixed(2)}"></circle>
+            </g>`;
+          status.style.color = isExact ? 'var(--twd-color)' : 'var(--accent)';
+          status.textContent = isExact
+            ? `✅ 已鎖定位置座標 (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+            : `⚠️ 目前依「區域」粗估位置；建議貼上座標或點上方「📍 在圖上點選」指定位置`;
+        } else {
+          grp.innerHTML = '';
+          status.style.color = 'var(--text-sub)';
+          status.textContent = '💡 若貼的是短網址 (goo.gl)，請按上方「📍 在圖上點選」放上釘子';
+        }
+      }
+
+      function applyPickerViewBox() {
+        clampViewBox(pickerView);
+        const svg = document.getElementById('pickerSvg');
+        svg.setAttribute('viewBox', `${pickerView.x.toFixed(2)} ${pickerView.y.toFixed(2)} ${pickerView.w.toFixed(2)} ${pickerView.h.toFixed(2)}`);
+        renderPickerPin();
+      }
+
+      function setPlaceCoords(lat, lng, updateInput = true, exact = true) {
+        document.getElementById('plLat').value = lat;
+        document.getElementById('plLng').value = lng;
+        document.getElementById('plExact').value = exact ? '1' : '0';
+        if (updateInput) {
+          document.getElementById('plCoordsInput').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        }
+        document.getElementById('plArea').value = detectAreaByLat(lat);
+        renderPickerPin();
+      }
+
+      // Google Takeout 解析
+      function parseCSV(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [], val = '', inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i], next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { val += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { val += ch; }
+          } else {
+            if (ch === '"') { inQuotes = true; }
+            else if (ch === ',') { row.push(val.trim()); val = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(val.trim()); rows.push(row); row = []; val = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(val.trim()); rows.push(row); row = []; val = ''; }
+            else { val += ch; }
+          }
+        }
+        if (val.length > 0 || row.length > 0) { row.push(val.trim()); rows.push(row); }
+        return rows.filter(r => r.some(cell => cell !== ''));
+      }
+
+      function importGoogleTakeoutFile(file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const content = evt.target.result;
+          let added = 0;
+          try {
+            if (file.name.toLowerCase().endsWith('.json') || content.trim().startsWith('{')) {
+              const json = JSON.parse(content);
+              const features = Array.isArray(json.features) ? json.features : [];
+              features.forEach(f => {
+                const props = f.properties || {};
+                const title = props.Title || props.title || (props.Location && props.Location['Business Name']) || '';
+                if (!title) return;
+                const url = props['Google Maps URL'] || props.url || '';
+                const note = props.Comment || props.Note || (props.Location && props.Location.Address) || '';
+                const coords = f.geometry && Array.isArray(f.geometry.coordinates) ? f.geometry.coordinates : null;
+                const lng = coords ? Number(coords[0]) : null;
+                const lat = coords ? Number(coords[1]) : null;
+                const lm = (!lat || !lng) ? matchOkinawaLandmark(title + ' ' + note) : null;
+                const finalLat = lat || (lm && lm.lat) || null;
+                const finalLng = lng || (lm && lm.lng) || null;
+                const area = finalLat ? detectAreaByLat(finalLat) : '南部/那霸';
+                const pos = (finalLat && finalLng) ? { lat: finalLat, lng: finalLng, exactCoords: true } : { ...approxCoordsByArea(area), exactCoords: false };
+                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, query: title, note, ...pos });
+                added++;
+              });
+            } else {
+              const rows = parseCSV(content);
+              if (rows.length < 2) throw new Error('CSV 內容為空');
+              const headers = rows[0].map(h => h.toLowerCase());
+              const tCol = Math.max(0, headers.findIndex(h => h.includes('title') || h.includes('標題') || h.includes('name')));
+              const nIdx = headers.findIndex(h => h.includes('note') || h.includes('comment') || h.includes('附註') || h.includes('備註'));
+              const uIdx = headers.findIndex(h => h.includes('url') || h.includes('網址') || h.includes('link'));
+              const nCol = nIdx > -1 ? nIdx : 1;
+              const uCol = uIdx > -1 ? uIdx : 2;
+              for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                const title = (r[tCol] || '').trim();
+                if (!title) continue;
+                const note = (r[nCol] || '').trim();
+                const url = (r[uCol] || '').trim();
+                const parsedCoords = extractCoordsFromText(url);
+                const lm = !parsedCoords ? matchOkinawaLandmark(title + ' ' + note) : null;
+                const finalCoords = parsedCoords || lm;
+                const area = finalCoords ? detectAreaByLat(finalCoords.lat) : '南部/那霸';
+                const pos = finalCoords ? { lat: finalCoords.lat, lng: finalCoords.lng, exactCoords: true } : { ...approxCoordsByArea(area), exactCoords: false };
+                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, query: title, note, ...pos });
+                added++;
+              }
+            }
+            if (added > 0) {
+              saveState();
+              renderPlacesView();
+              showToast(`成功匯入 ${added} 個 Google Maps 地點！`);
+            } else { showToast('檔案中沒有找到可匯入的地點資料'); }
+          } catch (err) {
+            alert('匯入失敗：請確認為 Google Takeout 匯出的地圖清單 CSV 或 JSON 檔案。');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ==========================================
+      // 主地圖與彈窗點選地圖互動
+      // ==========================================
+      function initInteractiveMaps() {
+        renderOkinawaBaseLayer('okinawaBaseLayer');
+        renderOkinawaBaseLayer('pickerBaseLayer');
+
+        const svg = document.getElementById('okinawaSvg');
+        let dragging = false, moved = false, startClientX = 0, startClientY = 0, startViewX = 0, startViewY = 0;
+        let pinchStartDist = 0, pinchStartW = BASE_W, pinchCenterSvg = { x: 160, y: 200 };
+
+        svg.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const pt = clientToSvgPoint(svg, mapView, e.clientX, e.clientY);
+          zoomMainMap(e.deltaY < 0 ? 1.22 : 1 / 1.22, pt.x, pt.y);
+        }, { passive: false });
+
+        svg.addEventListener('mousedown', (e) => {
+          dragging = true; moved = false;
+          startClientX = e.clientX; startClientY = e.clientY;
+          startViewX = mapView.x; startViewY = mapView.y;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startClientX, dy = e.clientY - startClientY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          const d = clientDeltaToSvgDelta(svg, mapView, dx, dy);
+          mapView.x = startViewX - d.dx;
+          mapView.y = startViewY - d.dy;
+          applyMainMapViewBox();
+        });
+        window.addEventListener('mouseup', () => { dragging = false; });
+
+        svg.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            dragging = true; moved = false;
+            startClientX = e.touches[0].clientX; startClientY = e.touches[0].clientY;
+            startViewX = mapView.x; startViewY = mapView.y;
+          } else if (e.touches.length === 2) {
+            dragging = false; moved = true;
+            const t1 = e.touches[0], t2 = e.touches[1];
+            pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            pinchStartW = mapView.w;
+            pinchCenterSvg = clientToSvgPoint(svg, mapView, (t1.clientX + t2.clientX) / 2, (t1.clientY + t2.clientY) / 2);
+          }
+        }, { passive: true });
+
+        svg.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && dragging) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - startClientX, dy = e.touches[0].clientY - startClientY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+            const d = clientDeltaToSvgDelta(svg, mapView, dx, dy);
+            mapView.x = startViewX - d.dx;
+            mapView.y = startViewY - d.dy;
+            applyMainMapViewBox();
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const t1 = e.touches[0], t2 = e.touches[1];
+            const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            const newW = Math.max(64, Math.min(BASE_W, pinchStartW / (dist / pinchStartDist)));
+            const ratio = newW / mapView.w;
+            mapView.x = pinchCenterSvg.x - (pinchCenterSvg.x - mapView.x) * ratio;
+            mapView.y = pinchCenterSvg.y - (pinchCenterSvg.y - mapView.y) * ratio;
+            mapView.w = newW;
+            applyMainMapViewBox();
+          }
+        }, { passive: false });
+
+        svg.addEventListener('touchend', () => { dragging = false; pinchStartDist = 0; });
+
+        document.getElementById('svgPinsLayer').addEventListener('click', (e) => {
+          if (moved) return;
+          const pin = e.target.closest('.map-pin');
+          if (!pin) return;
+          const place = state.savedPlaces.find(p => p.id === pin.dataset.placeId);
+          if (place) { selectedPlaceOnMap = place; renderPlacesView(); }
+        });
+
+        document.getElementById('btnMapZoomIn').addEventListener('click', () => zoomMainMap(1.4));
+        document.getElementById('btnMapZoomOut').addEventListener('click', () => zoomMainMap(1 / 1.4));
+        document.getElementById('btnMapReset').addEventListener('click', () => {
+          mapView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+          applyMainMapViewBox();
+        });
+
+        // 彈窗內小地圖：支援電腦滑鼠與手機觸控點選
+        const pickerSvg = document.getElementById('pickerSvg');
+        let pDrag = false, pMoved = false, pSX = 0, pSY = 0, pVX = 0, pVY = 0;
+
+        pickerSvg.addEventListener('mousedown', (e) => { pDrag = true; pMoved = false; pSX = e.clientX; pSY = e.clientY; pVX = pickerView.x; pVY = pickerView.y; });
+        window.addEventListener('mousemove', (e) => {
+          if (!pDrag) return;
+          const dx = e.clientX - pSX, dy = e.clientY - pSY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) pMoved = true;
+          const d = clientDeltaToSvgDelta(pickerSvg, pickerView, dx, dy);
+          pickerView.x = pVX - d.dx;
+          pickerView.y = pVY - d.dy;
+          applyPickerViewBox();
+        });
+        window.addEventListener('mouseup', () => { pDrag = false; });
+
+        pickerSvg.addEventListener('click', (e) => {
+          if (pMoved) return;
+          const pt = clientToSvgPoint(pickerSvg, pickerView, e.clientX, e.clientY);
+          const { lat, lng } = svgToLatLng(pt.x, pt.y);
+          setPlaceCoords(lat, lng, true, true);
+        });
+
+        pickerSvg.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            pDrag = true; pMoved = false;
+            pSX = e.touches[0].clientX; pSY = e.touches[0].clientY;
+            pVX = pickerView.x; pVY = pickerView.y;
+          }
+        }, { passive: true });
+
+        pickerSvg.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && pDrag) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - pSX, dy = e.touches[0].clientY - pSY;
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) pMoved = true;
+            const d = clientDeltaToSvgDelta(pickerSvg, pickerView, dx, dy);
+            pickerView.x = pVX - d.dx;
+            pickerView.y = pVY - d.dy;
+            applyPickerViewBox();
+          }
+        }, { passive: false });
+
+        pickerSvg.addEventListener('touchend', (e) => {
+          if (pDrag && !pMoved && e.changedTouches[0]) {
+            e.preventDefault();
+            const pt = clientToSvgPoint(pickerSvg, pickerView, e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            const { lat, lng } = svgToLatLng(pt.x, pt.y);
+            setPlaceCoords(lat, lng, true, true);
+          }
+          pDrag = false;
+        });
+
+        pickerSvg.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const pt = clientToSvgPoint(pickerSvg, pickerView, e.clientX, e.clientY);
+          const newW = Math.max(64, Math.min(BASE_W, pickerView.w / (e.deltaY < 0 ? 1.25 : 1 / 1.25)));
+          const ratio = newW / pickerView.w;
+          pickerView.x = pt.x - (pt.x - pickerView.x) * ratio;
+          pickerView.y = pt.y - (pt.y - pickerView.y) * ratio;
+          pickerView.w = newW;
+          applyPickerViewBox();
+        }, { passive: false });
+
+        document.getElementById('btnPickerZoomIn').addEventListener('click', () => {
+          const cx = pickerView.x + pickerView.w / 2, cy = pickerView.y + pickerView.h / 2;
+          const newW = Math.max(64, pickerView.w / 1.4);
+          pickerView.x = cx - (cx - pickerView.x) * (newW / pickerView.w);
+          pickerView.y = cy - (cy - pickerView.y) * (newW / pickerView.w);
+          pickerView.w = newW;
+          applyPickerViewBox();
+        });
+        document.getElementById('btnPickerZoomOut').addEventListener('click', () => {
+          const cx = pickerView.x + pickerView.w / 2, cy = pickerView.y + pickerView.h / 2;
+          const newW = Math.min(BASE_W, pickerView.w * 1.4);
+          pickerView.x = cx - (cx - pickerView.x) * (newW / pickerView.w);
+          pickerView.y = cy - (cy - pickerView.y) * (newW / pickerView.w);
+          pickerView.w = newW;
+          applyPickerViewBox();
+        });
+      }
+
+      // ==========================================
+      // 一般事件綁定
+      // ==========================================
+      function switchTab(tabId) {
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === tabId));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      function populateDaySelect(selectId, defaultDayId) {
+        document.getElementById(selectId).innerHTML = state.days.map(d =>
+          `<option value="${esc(d.id)}" ${d.id === defaultDayId ? 'selected' : ''}>${esc(d.label)} ${d.sub ? `(${esc(d.sub)})` : ''}</option>`
+        ).join('');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('headerTotalBtn').addEventListener('click', () => switchTab('view-budget'));
+      document.getElementById('headerSyncBtn').addEventListener('click', openCloudModal);
+      document.getElementById('btnOpenCloudSettings').addEventListener('click', openCloudModal);
+      document.getElementById('btnQuickPush').addEventListener('click', () => pushToCloud({ silent: false }));
+      document.getElementById('btnQuickPull').addEventListener('click', () => pullFromCloud({ silent: false, force: true }));
+      document.getElementById('btnModalPush').addEventListener('click', () => pushToCloud({ silent: false }));
+      document.getElementById('btnModalPull').addEventListener('click', () => pullFromCloud({ silent: false, force: true }));
+
+      document.getElementById('cloudSyncForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('csUrl').value.trim();
+        cloudCfg.syncUrl = url;
+        cloudCfg.autoSync = document.getElementById('csAutoSync').checked;
+        saveCloudConfig();
+        closeModal('modalCloudSync');
+        showToast(url ? '已儲存雲端同步設定' : '已清除雲端網址');
+        if (url && cloudCfg.autoSync) pullFromCloud({ silent: true, force: false });
+      });
+
+      document.getElementById('tripTitleBtn').addEventListener('click', () => {
+        const nextTitle = prompt('修改旅程標題：', state.tripTitle || '沖繩旅行筆記');
+        if (nextTitle !== null && nextTitle.trim()) {
+          state.tripTitle = nextTitle.trim();
+          saveState();
+          renderHeader();
+          showToast('已更新旅程名稱');
+        }
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+      });
+
+      document.getElementById('itCurrJpy').addEventListener('click', () => setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', 'JPY'));
+      document.getElementById('itCurrTwd').addEventListener('click', () => setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', 'TWD'));
+      document.getElementById('qsCurrJpy').addEventListener('click', () => setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'JPY'));
+      document.getElementById('qsCurrTwd').addEventListener('click', () => setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'TWD'));
+
+      const dateStripEl = document.getElementById('dateStrip');
+      dateStripEl.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); dateStripEl.scrollLeft += e.deltaY; }
+      }, { passive: false });
+
+      dateStripEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.date-chip');
+        if (chip) { state.activeDayId = chip.dataset.dayId; saveState(); renderItineraryView(); return; }
+        if (e.target.closest('#btnAddDay')) {
+          document.getElementById('newDayLabel').value = `Day ${state.days.length + 1}`;
+          document.getElementById('newDaySub').value = '';
+          document.getElementById('newDayTheme').value = '';
+          openModal('modalDay');
+        }
+      });
+
+      document.getElementById('dayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('newDayLabel').value.trim();
+        if (!label) return;
+        const newDay = { id: uid('d'), label, sub: document.getElementById('newDaySub').value.trim(), theme: document.getElementById('newDayTheme').value.trim() };
+        state.days.push(newDay);
+        state.activeDayId = newDay.id;
+        saveState();
+        closeModal('modalDay');
+        renderAll();
+        showToast(`已新增 ${label}`);
+      });
+
+      document.getElementById('btnDayRoute').addEventListener('click', () => {
+        const dayItems = state.itineraries.filter(it => it.dayId === state.activeDayId).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        if (dayItems.length === 0) { showToast('這一天還沒有行程可以規劃路線'); return; }
+        window.open(buildGmapRouteUrl(dayItems.map(it => it.query || it.name)), '_blank', 'noopener');
+      });
+
+      document.getElementById('btnAddItinerary').addEventListener('click', () => {
+        document.getElementById('itineraryModalTitle').textContent = '新增行程 / 支出';
+        document.getElementById('itItemId').value = '';
+        populateDaySelect('itDayId', state.activeDayId);
+        document.getElementById('itTime').value = '10:00';
+        document.getElementById('itName').value = '';
+        document.getElementById('itCat').value = '景點';
+        setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', 'JPY');
+        document.getElementById('itCost').value = '0';
+        document.getElementById('itQuery').value = '';
+        document.getElementById('itNote').value = '';
+        document.getElementById('btnDeleteItinerary').style.display = 'none';
+        openModal('modalItinerary');
+      });
+
+      document.getElementById('timelineList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id, action = btn.dataset.action;
+        if (action === 'toggle-done') {
+          const item = state.itineraries.find(it => it.id === id);
+          if (item) { item.done = !item.done; saveState(); renderItineraryView(); }
+        } else if (action === 'edit-itinerary') {
+          const item = state.itineraries.find(it => it.id === id);
+          if (!item) return;
+          document.getElementById('itineraryModalTitle').textContent = '編輯行程 / 支出';
+          document.getElementById('itItemId').value = item.id;
+          populateDaySelect('itDayId', item.dayId);
+          document.getElementById('itTime').value = item.time || '10:00';
+          document.getElementById('itName').value = item.name || '';
+          document.getElementById('itCat').value = item.cat || '景點';
+          setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', item.currency || 'JPY');
+          document.getElementById('itCost').value = item.cost || 0;
+          document.getElementById('itQuery').value = item.query || '';
+          document.getElementById('itNote').value = item.note || '';
+          document.getElementById('btnDeleteItinerary').style.display = 'inline-flex';
+          openModal('modalItinerary');
+        }
+      });
+
+      document.getElementById('itineraryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('itItemId').value;
+        const payload = {
+          dayId: document.getElementById('itDayId').value,
+          time: document.getElementById('itTime').value || '10:00',
+          name: document.getElementById('itName').value.trim(),
+          cat: document.getElementById('itCat').value,
+          currency: document.getElementById('itCurrency').value || 'JPY',
+          cost: Math.max(0, Number(document.getElementById('itCost').value) || 0),
+          query: document.getElementById('itQuery').value.trim(),
+          note: document.getElementById('itNote').value.trim()
+        };
+        if (!payload.name) return;
+        if (id) {
+          const idx = state.itineraries.findIndex(it => it.id === id);
+          if (idx > -1) state.itineraries[idx] = { ...state.itineraries[idx], ...payload };
+          showToast('已更新行程');
+        } else {
+          state.itineraries.push({ id: uid('i'), done: false, ...payload });
+          state.activeDayId = payload.dayId;
+          showToast('已新增行程');
+        }
+        saveState();
+        closeModal('modalItinerary');
+        renderAll();
+      });
+
+      document.getElementById('btnDeleteItinerary').addEventListener('click', () => {
+        const id = document.getElementById('itItemId').value;
+        if (!id) return;
+        if (confirm('確定要刪除這個行程項目嗎？')) {
+          state.itineraries = state.itineraries.filter(it => it.id !== id);
+          saveState();
+          closeModal('modalItinerary');
+          renderAll();
+          showToast('已刪除行程');
+        }
+      });
+
+      // 已存地點
+      document.getElementById('btnAddGmapList').addEventListener('click', () => {
+        document.getElementById('glName').value = '';
+        document.getElementById('glUrl').value = '';
+        openModal('modalGmapList');
+      });
+      document.getElementById('gmapListForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('glName').value.trim();
+        const url = document.getElementById('glUrl').value.trim();
+        if (!name || !url) return;
+        state.gmapLists.push({ id: uid('gl'), name, url });
+        saveState();
+        closeModal('modalGmapList');
+        renderPlacesView();
+        showToast('已綁定 Google Maps 清單');
+      });
+      document.getElementById('gmapListsContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-glist]');
+        if (!btn) return;
+        state.gmapLists = state.gmapLists.filter(g => g.id !== btn.dataset.delGlist);
+        saveState();
+        renderPlacesView();
+        showToast('已移除清單連結');
+      });
+
+      document.getElementById('btnImportTakeout').addEventListener('click', () => document.getElementById('takeoutFileInput').click());
+      document.getElementById('takeoutFileInput').addEventListener('change', (e) => {
+        if (e.target.files[0]) importGoogleTakeoutFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('modeSvgMap').addEventListener('click', () => {
+        mapViewMode = 'svg';
+        document.getElementById('modeSvgMap').classList.add('active');
+        document.getElementById('modeGmapEmbed').classList.remove('active');
+        document.getElementById('svgMapContainer').style.display = 'block';
+        document.getElementById('gmapEmbedContainer').classList.remove('active');
+      });
+      document.getElementById('modeGmapEmbed').addEventListener('click', () => {
+        mapViewMode = 'gmap';
+        document.getElementById('modeGmapEmbed').classList.add('active');
+        document.getElementById('modeSvgMap').classList.remove('active');
+        document.getElementById('svgMapContainer').style.display = 'none';
+        document.getElementById('gmapEmbedContainer').classList.add('active');
+        renderPlacesView();
+      });
+
+      document.getElementById('categoryFilterStrip').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        currentCatFilter = pill.dataset.cat;
+        document.querySelectorAll('#categoryFilterStrip .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderPlacesView();
+      });
+      document.getElementById('areaFilterStrip').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        currentAreaFilter = pill.dataset.area;
+        document.querySelectorAll('#areaFilterStrip .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderPlacesView();
+      });
+      document.getElementById('placeSearchInput').addEventListener('input', (e) => { searchKeyword = e.target.value; renderPlacesView(); });
+
+      document.getElementById('plUrl').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const nameInput = document.getElementById('plName');
+        if (!nameInput.value.trim() && val.includes('/maps/place/')) {
+          try {
+            const part = val.split('/maps/place/')[1].split('/')[0];
+            if (part && !part.startsWith('@')) nameInput.value = decodeURIComponent(part.replace(/\+/g, ' '));
+          } catch (_) {}
+        }
+        const coords = extractCoordsFromText(val);
+        if (coords) setPlaceCoords(coords.lat, coords.lng, true, true);
+      });
+
+      document.getElementById('plCoordsInput').addEventListener('input', (e) => {
+        const coords = extractCoordsFromText(e.target.value);
+        if (coords) {
+          setPlaceCoords(coords.lat, coords.lng, false, true);
+        } else if (!e.target.value.trim()) {
+          document.getElementById('plLat').value = '';
+          document.getElementById('plLng').value = '';
+          document.getElementById('plExact').value = '0';
+          renderPickerPin();
+        }
+      });
+
+      document.getElementById('plName').addEventListener('input', (e) => {
+        if (document.getElementById('plExact').value !== '1') {
+          const lm = matchOkinawaLandmark(e.target.value);
+          if (lm) setPlaceCoords(lm.lat, lm.lng, true, true);
+        }
+      });
+
+      document.getElementById('btnTogglePicker').addEventListener('click', () => {
+        const wrap = document.getElementById('pickerMapWrap');
+        wrap.classList.toggle('open');
+        if (wrap.classList.contains('open')) {
+          pickerView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+          applyPickerViewBox();
+        }
+      });
+
+      document.getElementById('savedPlacesList').addEventListener('change', (e) => {
+        if (e.target.matches('.place-checkbox')) {
+          const id = e.target.dataset.routeId;
+          if (e.target.checked) { if (!selectedRouteIds.includes(id)) selectedRouteIds.push(id); }
+          else { selectedRouteIds = selectedRouteIds.filter(x => x !== id); }
+          renderPlacesView();
+        }
+      });
+
+      document.getElementById('savedPlacesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id, action = btn.dataset.action;
+        const place = state.savedPlaces.find(p => p.id === id);
+        if (!place) return;
+        if (action === 'focus-map') {
+          selectedPlaceOnMap = place;
+          const coords = (place.lat && place.lng) ? place : approxCoordsByArea(place.area);
+          focusMapOnCoords(coords.lat, coords.lng, 2.5);
+          renderPlacesView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'quick-schedule') {
+          document.getElementById('qsPlaceId').value = place.id;
+          document.getElementById('qsPlaceTitle').textContent = `${place.name}（${place.cat}）`;
+          populateDaySelect('qsDayId', state.activeDayId);
+          document.getElementById('qsTime').value = '11:00';
+          setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'JPY');
+          document.getElementById('qsCost').value = '0';
+          openModal('modalQuickSchedule');
+        } else if (action === 'edit-place') {
+          document.getElementById('placeModalTitle').textContent = '編輯已存地點';
+          document.getElementById('plId').value = place.id;
+          document.getElementById('plName').value = place.name || '';
+          document.getElementById('plCat').value = place.cat || '景點';
+          document.getElementById('plArea').value = place.area || '南部/那霸';
+          document.getElementById('plUrl').value = place.url || place.query || '';
+          document.getElementById('plNote').value = place.note || '';
+          document.getElementById('pickerMapWrap').classList.remove('open');
+          if (place.lat && place.lng) {
+            document.getElementById('plLat').value = place.lat;
+            document.getElementById('plLng').value = place.lng;
+            document.getElementById('plExact').value = place.exactCoords ? '1' : '0';
+            document.getElementById('plCoordsInput').value = place.exactCoords ? `${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}` : '';
+          } else {
+            document.getElementById('plLat').value = '';
+            document.getElementById('plLng').value = '';
+            document.getElementById('plExact').value = '0';
+            document.getElementById('plCoordsInput').value = '';
+          }
+          renderPickerPin();
+          document.getElementById('btnDeletePlace').style.display = 'inline-flex';
+          openModal('modalPlace');
+        }
+      });
+
+      document.getElementById('clearRouteSelectBtn').addEventListener('click', () => { selectedRouteIds = []; renderPlacesView(); });
+      document.getElementById('launchMultiRouteBtn').addEventListener('click', () => {
+        const queries = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean).map(p => p.query || p.name);
+        if (queries.length > 0) window.open(buildGmapRouteUrl(queries), '_blank', 'noopener');
+      });
+
+      document.getElementById('btnAddPlace').addEventListener('click', () => {
+        document.getElementById('placeModalTitle').textContent = '新增已存地點';
+        document.getElementById('plId').value = '';
+        document.getElementById('plName').value = '';
+        document.getElementById('plCat').value = '景點';
+        document.getElementById('plArea').value = '南部/那霸';
+        document.getElementById('plUrl').value = '';
+        document.getElementById('plNote').value = '';
+        document.getElementById('plLat').value = '';
+        document.getElementById('plLng').value = '';
+        document.getElementById('plExact').value = '0';
+        document.getElementById('plCoordsInput').value = '';
+        document.getElementById('pickerMapWrap').classList.remove('open');
+        renderPickerPin();
+        document.getElementById('btnDeletePlace').style.display = 'none';
+        openModal('modalPlace');
+      });
+
+      document.getElementById('placeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('plId').value;
+        let area = document.getElementById('plArea').value;
+        const name = document.getElementById('plName').value.trim();
+        const urlOrQuery = document.getElementById('plUrl').value.trim();
+        const noteText = document.getElementById('plNote').value.trim();
+        if (!name) return;
+
+        let lat = parseFloat(document.getElementById('plLat').value);
+        let lng = parseFloat(document.getElementById('plLng').value);
+        let exactCoords = document.getElementById('plExact').value === '1' && !isNaN(lat) && !isNaN(lng);
+
+        if (!exactCoords) {
+          const fromUrl = extractCoordsFromText(urlOrQuery) || matchOkinawaLandmark(name + ' ' + noteText);
+          if (fromUrl) {
+            lat = fromUrl.lat;
+            lng = fromUrl.lng;
+            area = fromUrl.area || detectAreaByLat(lat);
+            exactCoords = true;
+          }
+        }
+
+        const coords = exactCoords ? { lat, lng, exactCoords: true } : { ...approxCoordsByArea(area), exactCoords: false };
+
+        const payload = {
+          name, cat: document.getElementById('plCat').value, area,
+          url: isHttpUrl(urlOrQuery) ? urlOrQuery : '',
+          query: !isHttpUrl(urlOrQuery) ? (urlOrQuery || name) : name,
+          note: noteText,
+          ...coords
+        };
+
+        if (id) {
+          const idx = state.savedPlaces.findIndex(p => p.id === id);
+          if (idx > -1) {
+            state.savedPlaces[idx] = { ...state.savedPlaces[idx], ...payload };
+            selectedPlaceOnMap = state.savedPlaces[idx];
+          }
+          showToast('已更新地點並定位');
+        } else {
+          const created = { id: uid('p'), ...payload };
+          state.savedPlaces.unshift(created);
+          selectedPlaceOnMap = created;
+          showToast(exactCoords ? '已依座標精準放上釘子！' : '已存於估計位置，點「✏️」→「在圖上點選」可調位置');
+        }
+
+        saveState();
+        closeModal('modalPlace');
+        focusMapOnCoords(coords.lat, coords.lng, exactCoords ? 2.4 : 1.5);
+        renderPlacesView();
+      });
+
+      document.getElementById('btnDeletePlace').addEventListener('click', () => {
+        const id = document.getElementById('plId').value;
+        if (!id) return;
+        if (confirm('確定要刪除這個已存地點嗎？')) {
+          state.savedPlaces = state.savedPlaces.filter(p => p.id !== id);
+          selectedRouteIds = selectedRouteIds.filter(x => x !== id);
+          if (selectedPlaceOnMap && selectedPlaceOnMap.id === id) selectedPlaceOnMap = null;
+          saveState();
+          closeModal('modalPlace');
+          renderPlacesView();
+          showToast('已刪除地點');
+        }
+      });
+
+      document.getElementById('quickScheduleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const place = state.savedPlaces.find(p => p.id === document.getElementById('qsPlaceId').value);
+        if (!place) return;
+        const dayId = document.getElementById('qsDayId').value;
+        state.itineraries.push({
+          id: uid('i'), dayId,
+          time: document.getElementById('qsTime').value || '11:00',
+          name: place.name, cat: place.cat,
+          currency: document.getElementById('qsCurrency').value || 'JPY',
+          cost: Math.max(0, Number(document.getElementById('qsCost').value) || 0),
+          query: place.url || place.query || place.name,
+          note: place.note || '', done: false
+        });
+        state.activeDayId = dayId;
+        saveState();
+        closeModal('modalQuickSchedule');
+        renderAll();
+        showToast('已排入行程！');
+      });
+
+      // 資訊蒐集
+      document.getElementById('btnAddNote').addEventListener('click', () => {
+        document.getElementById('webNoteModalTitle').textContent = '新增情報 / 網頁筆記';
+        document.getElementById('wnId').value = '';
+        document.getElementById('wnTitle').value = '';
+        document.getElementById('wnCat').value = '行前攻略';
+        document.getElementById('wnPinned').checked = false;
+        document.getElementById('wnUrl').value = '';
+        document.getElementById('wnContent').value = '';
+        document.getElementById('btnDeleteNote').style.display = 'none';
+        openModal('modalWebNote');
+      });
+      document.getElementById('noteCatFilterStrip').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        noteCatFilter = pill.dataset.cat;
+        document.querySelectorAll('#noteCatFilterStrip .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderNotesView();
+      });
+      document.getElementById('noteSearchInput').addEventListener('input', (e) => { noteSearchKeyword = e.target.value; renderNotesView(); });
+
+      document.getElementById('webNotesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-note-action]');
+        if (!btn) return;
+        const id = btn.dataset.id, action = btn.dataset.noteAction;
+        const note = state.webNotes.find(n => n.id === id);
+        if (!note) return;
+        if (action === 'toggle-pin') {
+          note.pinned = !note.pinned; saveState(); renderNotesView(); showToast(note.pinned ? '已置頂情報' : '已取消置頂');
+        } else if (action === 'toggle-expand') {
+          if (expandedNoteIds.has(id)) expandedNoteIds.delete(id); else expandedNoteIds.add(id);
+          renderNotesView();
+        } else if (action === 'copy-note') {
+          copyToClipboard([note.title, note.url, note.content].filter(Boolean).join('\n'));
+        } else if (action === 'edit-note') {
+          document.getElementById('webNoteModalTitle').textContent = '編輯情報 / 網頁筆記';
+          document.getElementById('wnId').value = note.id;
+          document.getElementById('wnTitle').value = note.title || '';
+          document.getElementById('wnCat').value = note.cat || '行前攻略';
+          document.getElementById('wnPinned').checked = Boolean(note.pinned);
+          document.getElementById('wnUrl').value = note.url || '';
+          document.getElementById('wnContent').value = note.content || '';
+          document.getElementById('btnDeleteNote').style.display = 'inline-flex';
+          openModal('modalWebNote');
+        }
+      });
+
+      document.getElementById('webNoteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('wnId').value;
+        const title = document.getElementById('wnTitle').value.trim();
+        if (!title) return;
+        const rawUrl = document.getElementById('wnUrl').value.trim();
+        const payload = {
+          title, cat: document.getElementById('wnCat').value,
+          pinned: document.getElementById('wnPinned').checked,
+          url: normalizeWebUrl(rawUrl) || rawUrl,
+          content: document.getElementById('wnContent').value.trim(),
+          updatedAt: Date.now()
+        };
+        if (id) {
+          const idx = state.webNotes.findIndex(n => n.id === id);
+          if (idx > -1) state.webNotes[idx] = { ...state.webNotes[idx], ...payload };
+          showToast('已更新情報筆記');
+        } else {
+          state.webNotes.unshift({ id: uid('wn'), ...payload });
+          showToast('已儲存情報筆記');
+        }
+        saveState();
+        closeModal('modalWebNote');
+        renderNotesView();
+      });
+
+      document.getElementById('btnDeleteNote').addEventListener('click', () => {
+        const id = document.getElementById('wnId').value;
+        if (!id) return;
+        if (confirm('確定要刪除這則情報筆記嗎？')) {
+          state.webNotes = state.webNotes.filter(n => n.id !== id);
+          expandedNoteIds.delete(id);
+          saveState();
+          closeModal('modalWebNote');
+          renderNotesView();
+          showToast('已刪除情報');
+        }
+      });
+
+      // 備份與歸零
+      document.getElementById('btnExportData').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `okinawa-trip-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出備份檔案');
+      });
+
+      document.getElementById('btnImportTrigger').addEventListener('click', () => document.getElementById('importFileInput').click());
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.itineraries)) throw new Error('格式不符');
+            if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
+            if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
+            if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('資料還原成功！');
+          } catch (err) {
+            alert('匯入失敗：請確認選擇的是正確的 JSON 備份檔。');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearAllData').addEventListener('click', () => {
+        if (confirm('確定要清空此裝置上的所有行程、地點、情報筆記與支出並全部歸零嗎？')) {
+          state = getZeroData();
+          selectedRouteIds = [];
+          selectedPlaceOnMap = null;
+          expandedNoteIds.clear();
+          mapView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+          applyMainMapViewBox();
+          saveState(state, true);
+          renderAll();
+          showToast('已清空此裝置資料');
+        }
+      });
+
+      initInteractiveMaps();
+      renderAll();
+      if (cloudCfg.syncUrl && cloudCfg.autoSync && navigator.onLine) {
+        if (cloudCfg.hasUnsynced) pushToCloud({ silent: true });
+        else pullFromCloud({ silent: true, force: false });
+      }
+    })();
+  </script>
+</body>
+</html>
