@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="沖繩慢旅" />
@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg-page: #F7F5EE;
-      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.96);
       --bg-subtle: #ECE7DC;
       --primary: #216E7D;
       --primary-dark: #16515D;
@@ -50,7 +50,14 @@
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cpath d='M0 40a20 20 0 0 1 40 0M40 40a20 20 0 0 1 40 0M-20 40a20 20 0 0 1 40 0M20 20a20 20 0 0 1 40 0M60 20a20 20 0 0 1 40 0M-20 20a20 20 0 0 1 40 0' fill='none' stroke='%23FFFFFF' stroke-opacity='0.38' stroke-width='1.2'/%3E%3C/svg%3E"),
         linear-gradient(170deg, #CFE4E8 0%, #E7E3D7 55%, #D9E8E7 100%);
-      background-attachment: fixed;
+    }
+
+    /* 確保所有輸入欄位在 iOS / Android 皆可正常點選輸入 */
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      touch-action: manipulation;
+      font-size: 16px;
     }
 
     .app-shell {
@@ -87,9 +94,9 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(236, 245, 247, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(236, 245, 247, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(33, 110, 125, 0.14);
       padding: 10px 14px;
       display: flex;
@@ -153,10 +160,8 @@
     .val-jpy { font-size: 13px; font-weight: 700; color: var(--primary); }
     .val-twd { font-size: 12px; font-weight: 700; color: var(--twd-color); }
 
-    .view-section { display: none; padding: 14px 16px 8px; animation: fadeIn 0.2s ease; }
+    .view-section { display: none; padding: 14px 16px 8px; }
     .view-section.active { display: block; }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .date-strip-wrap {
       display: flex;
@@ -247,10 +252,9 @@
       justify-content: center;
       gap: 6px;
       text-decoration: none;
-      transition: transform 0.1s ease, background-color 0.15s ease;
+      transition: background-color 0.15s ease;
       user-select: none;
     }
-    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #FFFFFF; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-outline { background: #FFFFFF; border-color: var(--border); color: var(--text-main); }
@@ -420,7 +424,6 @@
       justify-content: center;
       box-shadow: var(--shadow-sm);
     }
-    .zoom-btn:active { transform: scale(0.95); }
 
     .map-zoom-badge {
       position: absolute;
@@ -494,7 +497,7 @@
       border: 1px solid var(--border);
       background: var(--bg-card);
       font-family: inherit;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text-main);
       margin-bottom: 10px;
     }
@@ -576,7 +579,17 @@
     .note-content.collapsed { max-height: 112px; overflow: hidden; }
     .note-expand-btn { border: none; background: transparent; color: var(--primary); font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 0 0; cursor: pointer; }
 
-    /* 一般支出列表項目 */
+    /* 一般支出列表與內嵌表單 */
+    .inline-form-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px;
+      background: var(--bg-page);
+      border: 1px solid #C9DFE3;
+      border-radius: var(--radius-md);
+    }
+    .inline-form-box.open { display: block; }
+
     .gen-exp-list { display: flex; flex-direction: column; gap: 10px; }
     .gen-exp-item {
       padding: 12px;
@@ -610,7 +623,7 @@
       font-weight: 600;
     }
 
-    .budget-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .budget-dual-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .budget-kpi { padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #FFFFFF; }
     .budget-kpi-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
     .budget-kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -657,6 +670,7 @@
     .nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .nav-btn.active { color: var(--primary); }
 
+    /* 移除 transform 動畫避免 iOS 鍵盤與焦點錯位 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -671,18 +685,17 @@
     .modal-sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: #FFFFFF;
       border-radius: 20px 20px 0 0;
       padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
-      animation: slideUp 0.22s ease;
     }
     @media (min-width: 540px) {
       .modal-backdrop { align-items: center; padding: 16px; }
       .modal-sheet { border-radius: 20px; padding: 24px; }
     }
-    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
@@ -697,27 +710,28 @@
       color: var(--text-main);
     }
 
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; min-width: 0; }
     .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; }
     .form-control {
       width: 100%;
+      min-width: 0;
       min-height: 44px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--bg-page);
+      background: #FFFFFF;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text-main);
     }
     textarea.form-control { min-height: 80px; resize: vertical; }
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
     .currency-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--bg-page);
+      background: #FFFFFF;
       padding: 4px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -765,7 +779,7 @@
       box-shadow: var(--shadow-md);
       white-space: nowrap;
     }
-    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
@@ -846,7 +860,7 @@
       <div id="timelineList" class="timeline-list"></div>
     </section>
 
-    <!-- 分頁 2：已存地點 & 精準投影沖繩地圖 -->
+    <!-- 分頁 2：已存地點 -->
     <section id="view-places" class="view-section">
       <div class="card gmap-sync-card">
         <div style="margin-bottom: 10px;">
@@ -983,7 +997,7 @@
       <div id="webNotesList"></div>
     </section>
 
-    <!-- 分頁 4：支出總覽（含一般支出紀錄）、雲端同步與備份 -->
+    <!-- 分頁 4：支出總覽（含直接內嵌的一般支出表單，徹底解決無法輸入問題） -->
     <section id="view-budget" class="view-section">
       <div class="card day-summary-card">
         <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">旅程累計總支出（每日行程 ＋ 一般支出）</div>
@@ -999,8 +1013,8 @@
         </div>
       </div>
 
-      <!-- 一般支出紀錄卡片 -->
-      <div class="card">
+      <!-- 一般支出紀錄卡片（內嵌直接打字表單） -->
+      <div class="card" id="generalExpCard">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
           <div>
             <h3 style="margin: 0; font-size: 16px;">🧾 一般支出紀錄</h3>
@@ -1008,6 +1022,63 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnAddGeneralExp" style="flex-shrink: 0;">＋ 記一筆</button>
         </div>
+
+        <!-- 直接展開的輸入區（不經由彈窗，保證可打字） -->
+        <div id="inlineGenExpBox" class="inline-form-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="font-size: 15px; color: var(--primary);" id="generalExpFormTitle">新增一般支出</strong>
+            <button type="button" id="btnCancelGeneralExp" class="btn btn-outline btn-sm" style="min-height: 30px; padding: 2px 10px;">收起</button>
+          </div>
+          <form id="generalExpForm">
+            <input type="hidden" id="geId" />
+            <div class="form-group">
+              <label class="form-label" for="geName">支出項目名稱 *</label>
+              <input type="text" id="geName" class="form-control" placeholder="例如：沖繩來回機票、eSIM 網卡" required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="geCat">支出類別</label>
+                <select id="geCat" class="form-control">
+                  <option value="機票">✈️ 機票</option>
+                  <option value="住宿">🏨 住宿預付</option>
+                  <option value="交通">🚗 租車／交通</option>
+                  <option value="網卡保險">🛡️ 網卡／保險</option>
+                  <option value="購物">🛍️ 購物</option>
+                  <option value="餐飲">🍜 餐飲</option>
+                  <option value="景點">🎫 票券／景點</option>
+                  <option value="其他">🧾 其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="geDate">消費日期</label>
+                <input type="date" id="geDate" class="form-control" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">幣別選擇</label>
+                <input type="hidden" id="geCurrency" value="TWD" />
+                <div class="currency-toggle">
+                  <button type="button" class="currency-opt" id="geCurrJpy">日幣 ¥</button>
+                  <button type="button" class="currency-opt active-twd" id="geCurrTwd">台幣 NT$</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="geCost">花費金額 *</label>
+                <input type="text" inputmode="numeric" id="geCost" class="form-control" placeholder="例如：15000" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="geNote">備註（訂位代號 / 航班 / 刷哪張卡）</label>
+              <textarea id="geNote" class="form-control" style="min-height: 64px;" placeholder="例如：虎航去回、訂位代號 ABC123"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" id="btnDeleteGeneralExp" class="btn btn-danger-soft" style="display: none;">刪除</button>
+              <button type="submit" class="btn btn-primary" style="flex: 1;">儲存這筆支出</button>
+            </div>
+          </form>
+        </div>
+
         <div id="generalExpensesList"></div>
       </div>
 
@@ -1109,7 +1180,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="itCost">花費金額</label>
-            <input type="number" id="itCost" class="form-control" min="0" step="1" value="0" />
+            <input type="text" inputmode="numeric" id="itCost" class="form-control" placeholder="0" />
           </div>
         </div>
         <div class="form-grid-2">
@@ -1135,68 +1206,6 @@
         <div style="display: flex; gap: 10px; margin-top: 16px;">
           <button type="button" id="btnDeleteItinerary" class="btn btn-danger-soft" style="display: none;">刪除</button>
           <button type="submit" class="btn btn-primary" style="flex: 1;">儲存行程</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 彈窗 8（新增）：一般支出紀錄（不綁景點與日期） -->
-  <div id="modalGeneralExpense" class="modal-backdrop">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 class="modal-title" id="generalExpModalTitle">新增一般支出紀錄</h3>
-        <button type="button" class="close-btn" data-close="modalGeneralExpense">✕</button>
-      </div>
-      <form id="generalExpForm">
-        <input type="hidden" id="geId" />
-        <div class="form-group">
-          <label class="form-label" for="geName">支出項目名稱 *</label>
-          <input type="text" id="geName" class="form-control" placeholder="例如：沖繩來回機票、eSIM 網卡、旅平險" required />
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label class="form-label" for="geCat">支出類別</label>
-            <select id="geCat" class="form-control">
-              <option value="機票">✈️ 機票</option>
-              <option value="住宿">🏨 住宿預付</option>
-              <option value="交通">🚗 租車／交通</option>
-              <option value="網卡保險">🛡️ 網卡／保險</option>
-              <option value="購物">🛍️ 購物</option>
-              <option value="餐飲">🍜 餐飲</option>
-              <option value="景點">🎫 票券／景點</option>
-              <option value="其他">🧾 其他</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="geDate">消費日期</label>
-            <input type="date" id="geDate" class="form-control" />
-          </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label class="form-label">幣別選擇</label>
-            <input type="hidden" id="geCurrency" value="TWD" />
-            <div class="currency-toggle">
-              <button type="button" class="currency-opt" id="geCurrJpy">日幣 ¥</button>
-              <button type="button" class="currency-opt active-twd" id="geCurrTwd">台幣 NT$</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="geCost">花費金額 *</label>
-            <input type="number" id="geCost" class="form-control" min="0" step="1" value="" placeholder="0" required />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="geNote">備註（訂位代號 / 航班 / 刷哪張卡）</label>
-          <textarea id="geNote" class="form-control" placeholder="例如：虎航去回、訂位代號 ABC123"></textarea>
-        </div>
-
-        <div style="display: flex; gap: 10px; margin-top: 16px;">
-          <button type="button" id="btnDeleteGeneralExp" class="btn btn-danger-soft" style="display: none;">刪除</button>
-          <button type="submit" class="btn btn-primary" style="flex: 1;">儲存支出</button>
         </div>
       </form>
     </div>
@@ -1314,7 +1323,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="qsCost">預估花費</label>
-            <input type="number" id="qsCost" class="form-control" min="0" value="0" />
+            <input type="text" inputmode="numeric" id="qsCost" class="form-control" placeholder="0" />
           </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">確認加入行程</button>
@@ -1839,6 +1848,16 @@
       }
 
       // ==========================================
+      // 數字解析（相容全形數字、逗號）
+      // ==========================================
+      function parseAmount(val) {
+        const half = String(val ?? '').replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        const cleaned = half.replace(/[^\d.]/g, '');
+        const num = parseFloat(cleaned);
+        return isNaN(num) || num < 0 ? 0 : Math.round(num);
+      }
+
+      // ==========================================
       // 座標解析、地標比對、距離估算
       // ==========================================
       function extractCoordsFromText(text) {
@@ -2350,7 +2369,6 @@
         document.getElementById('budgetTotalJPY').textContent = fmtJPY(totals.jpy);
         document.getElementById('budgetTotalTWD').textContent = fmtTWD(totals.twd);
 
-        // 1) 一般支出列表
         const genListEl = document.getElementById('generalExpensesList');
         if (state.generalExpenses.length === 0) {
           genListEl.innerHTML = `
@@ -2380,7 +2398,6 @@
           }).join('') + `</div>`;
         }
 
-        // 2) 時間分布（一般支出 ＋ 每日行程）
         const timeRows = [
           { label: '一般支出 / 行前預付', ...sumByCurrency(state.generalExpenses) },
           ...state.days.map(d => ({
@@ -2407,7 +2424,6 @@
           </div>
         `).join('');
 
-        // 3) 類別分布（合併行程與一般支出）
         const normalizeCat = (c) => (c === '餐飲' ? '美食' : c);
         const cats = ['機票', '住宿', '交通', '網卡保險', '美食', '購物', '景點', '其他'];
         const catRows = cats.map(c => ({
@@ -2832,34 +2848,42 @@
         document.getElementById('itName').value = '';
         document.getElementById('itCat').value = '景點';
         setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', 'JPY');
-        document.getElementById('itCost').value = '0';
+        document.getElementById('itCost').value = '';
         document.getElementById('itQuery').value = '';
         document.getElementById('itNote').value = '';
         document.getElementById('btnDeleteItinerary').style.display = 'none';
         openModal('modalItinerary');
       });
 
-      // 從新增行程彈窗一鍵切換到一般支出彈窗
-      function openGeneralExpenseModal(prefill = {}) {
-        document.getElementById('generalExpModalTitle').textContent = prefill.id ? '編輯一般支出紀錄' : '新增一般支出紀錄';
+      // 內嵌一般支出表單開關與操作
+      function openGeneralExpenseInline(prefill = {}) {
+        document.getElementById('generalExpFormTitle').textContent = prefill.id ? '編輯一般支出' : '新增一般支出';
         document.getElementById('geId').value = prefill.id || '';
         document.getElementById('geName').value = prefill.name || '';
         document.getElementById('geCat').value = prefill.cat || '機票';
         document.getElementById('geDate').value = prefill.date || todayIso();
         setCurrencyToggle('geCurrency', 'geCurrJpy', 'geCurrTwd', prefill.currency || 'TWD');
-        document.getElementById('geCost').value = prefill.cost !== undefined ? prefill.cost : '';
+        document.getElementById('geCost').value = prefill.cost !== undefined && prefill.cost !== '' ? String(prefill.cost) : '';
         document.getElementById('geNote').value = prefill.note || '';
         document.getElementById('btnDeleteGeneralExp').style.display = prefill.id ? 'inline-flex' : 'none';
-        openModal('modalGeneralExpense');
+        document.getElementById('inlineGenExpBox').classList.add('open');
+        setTimeout(() => {
+          document.getElementById('generalExpCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      }
+
+      function closeGeneralExpenseInline() {
+        document.getElementById('inlineGenExpBox').classList.remove('open');
       }
 
       document.getElementById('btnSwitchToGeneralExp').addEventListener('click', () => {
         const typedName = document.getElementById('itName').value.trim();
-        const typedCost = Number(document.getElementById('itCost').value) || 0;
+        const typedCost = parseAmount(document.getElementById('itCost').value);
         const typedCurr = document.getElementById('itCurrency').value || 'TWD';
         const typedNote = document.getElementById('itNote').value.trim();
         closeModal('modalItinerary');
-        openGeneralExpenseModal({
+        switchTab('view-budget');
+        openGeneralExpenseInline({
           name: typedName,
           cost: typedCost > 0 ? typedCost : '',
           currency: typedCost > 0 ? typedCurr : 'TWD',
@@ -2867,13 +2891,22 @@
         });
       });
 
-      document.getElementById('btnAddGeneralExp').addEventListener('click', () => openGeneralExpenseModal());
+      document.getElementById('btnAddGeneralExp').addEventListener('click', () => {
+        const box = document.getElementById('inlineGenExpBox');
+        if (box.classList.contains('open') && !document.getElementById('geId').value) {
+          closeGeneralExpenseInline();
+        } else {
+          openGeneralExpenseInline();
+        }
+      });
+
+      document.getElementById('btnCancelGeneralExp').addEventListener('click', closeGeneralExpenseInline);
 
       document.getElementById('generalExpensesList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-edit-ge]');
         if (!btn) return;
         const ge = state.generalExpenses.find(x => x.id === btn.dataset.editGe);
-        if (ge) openGeneralExpenseModal(ge);
+        if (ge) openGeneralExpenseInline(ge);
       });
 
       document.getElementById('generalExpForm').addEventListener('submit', (e) => {
@@ -2886,7 +2919,7 @@
           cat: document.getElementById('geCat').value,
           date: document.getElementById('geDate').value || todayIso(),
           currency: document.getElementById('geCurrency').value || 'TWD',
-          cost: Math.max(0, Number(document.getElementById('geCost').value) || 0),
+          cost: parseAmount(document.getElementById('geCost').value),
           note: document.getElementById('geNote').value.trim()
         };
         if (id) {
@@ -2898,7 +2931,7 @@
           showToast('已記錄一般支出！');
         }
         saveState();
-        closeModal('modalGeneralExpense');
+        closeGeneralExpenseInline();
         renderAll();
       });
 
@@ -2908,7 +2941,7 @@
         if (confirm('確定要刪除這筆一般支出紀錄嗎？')) {
           state.generalExpenses = state.generalExpenses.filter(x => x.id !== id);
           saveState();
-          closeModal('modalGeneralExpense');
+          closeGeneralExpenseInline();
           renderAll();
           showToast('已刪除支出紀錄');
         }
@@ -2932,7 +2965,7 @@
           document.getElementById('itName').value = item.name || '';
           document.getElementById('itCat').value = item.cat || '景點';
           setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', item.currency || 'JPY');
-          document.getElementById('itCost').value = item.cost || 0;
+          document.getElementById('itCost').value = item.cost ? String(item.cost) : '';
           document.getElementById('itQuery').value = item.query || '';
           document.getElementById('itNote').value = item.note || '';
           document.getElementById('btnDeleteItinerary').style.display = 'inline-flex';
@@ -2949,7 +2982,7 @@
           name: document.getElementById('itName').value.trim(),
           cat: document.getElementById('itCat').value,
           currency: document.getElementById('itCurrency').value || 'JPY',
-          cost: Math.max(0, Number(document.getElementById('itCost').value) || 0),
+          cost: parseAmount(document.getElementById('itCost').value),
           query: document.getElementById('itQuery').value.trim(),
           note: document.getElementById('itNote').value.trim()
         };
@@ -3112,7 +3145,7 @@
           populateDaySelect('qsDayId', state.activeDayId);
           document.getElementById('qsTime').value = '11:00';
           setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'JPY');
-          document.getElementById('qsCost').value = '0';
+          document.getElementById('qsCost').value = '';
           openModal('modalQuickSchedule');
         } else if (action === 'edit-place') {
           document.getElementById('placeModalTitle').textContent = '編輯已存地點';
@@ -3241,7 +3274,7 @@
           time: document.getElementById('qsTime').value || '11:00',
           name: place.name, cat: place.cat,
           currency: document.getElementById('qsCurrency').value || 'JPY',
-          cost: Math.max(0, Number(document.getElementById('qsCost').value) || 0),
+          cost: parseAmount(document.getElementById('qsCost').value),
           query: place.url || place.query || place.name,
           note: place.note || '', done: false
         });
