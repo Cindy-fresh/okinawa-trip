@@ -308,13 +308,16 @@
     .cat-tag[data-cat="景點"],
     .cat-tag[data-cat="景點交通"] { background: #E6F2F4; color: #216E7D; }
     .cat-tag[data-cat="美食"],
-    .cat-tag[data-cat="美食推薦"] { background: #FBECE6; color: #B8523A; }
+    .cat-tag[data-cat="美食推薦"],
+    .cat-tag[data-cat="餐飲"] { background: #FBECE6; color: #B8523A; }
     .cat-tag[data-cat="購物"],
     .cat-tag[data-cat="購物優惠"] { background: #F4ECF7; color: #7A4B8E; }
     .cat-tag[data-cat="住宿"],
     .cat-tag[data-cat="票券訂單"] { background: #EAF3EC; color: #3D704C; }
     .cat-tag[data-cat="交通"],
     .cat-tag[data-cat="行前攻略"] { background: #ECEFF2; color: #4A5A6A; }
+    .cat-tag[data-cat="機票"] { background: #E5EEF7; color: #2B5B84; }
+    .cat-tag[data-cat="網卡保險"] { background: #FDF3E3; color: #9C6522; }
 
     .item-name { font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; word-break: break-word; }
     .item-note { font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; }
@@ -573,6 +576,40 @@
     .note-content.collapsed { max-height: 112px; overflow: hidden; }
     .note-expand-btn { border: none; background: transparent; color: var(--primary); font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 0 0; cursor: pointer; }
 
+    /* 一般支出列表項目 */
+    .gen-exp-list { display: flex; flex-direction: column; gap: 10px; }
+    .gen-exp-item {
+      padding: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .gen-exp-info { min-width: 0; flex: 1; }
+    .gen-exp-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .gen-exp-date { font-size: 11px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+    .gen-exp-name { font-size: 15px; font-weight: 700; color: var(--text-main); word-break: break-word; }
+    .gen-exp-note { font-size: 12px; color: var(--text-sub); margin-top: 2px; white-space: pre-line; }
+    .gen-exp-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .switch-mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--primary-light);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
     .budget-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .budget-kpi { padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #FFFFFF; }
     .budget-kpi-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
@@ -764,7 +801,7 @@
           <span class="sync-dot"></span>
           <span id="headerSyncText">☁️ 同步</span>
         </button>
-        <div class="total-badge" id="headerTotalBtn" title="查看支出總覽">
+        <div class="total-badge" id="headerTotalBtn" title="查看支出總覽與一般記帳">
           <div class="total-badge-line">
             <span class="curr-pill-mini">日幣</span>
             <span class="val-jpy" id="headerTotalJPY">¥0</span>
@@ -853,7 +890,6 @@
           </div>
           <div class="map-zoom-badge" id="mapZoomBadge">1.0x · 拖曳或滾輪縮放</div>
 
-          <!-- 沖繩本島與離島圖層由真實經緯度投影自動繪製 -->
           <svg id="okinawaSvg" class="okinawa-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
             <g id="okinawaBaseLayer"></g>
             <g id="svgPinsLayer"></g>
@@ -947,8 +983,44 @@
       <div id="webNotesList"></div>
     </section>
 
-    <!-- 分頁 4：支出總覽、雲端同步與備份 -->
+    <!-- 分頁 4：支出總覽（含一般支出紀錄）、雲端同步與備份 -->
     <section id="view-budget" class="view-section">
+      <div class="card day-summary-card">
+        <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">旅程累計總支出（每日行程 ＋ 一般支出）</div>
+        <div class="budget-dual-grid">
+          <div class="budget-kpi">
+            <div class="budget-kpi-label">日幣總支出 (JPY)</div>
+            <div class="budget-kpi-val" style="color: var(--accent);" id="budgetTotalJPY">¥0</div>
+          </div>
+          <div class="budget-kpi">
+            <div class="budget-kpi-label">台幣總支出 (TWD)</div>
+            <div class="budget-kpi-val" style="color: var(--twd-color);" id="budgetTotalTWD">NT$0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 一般支出紀錄卡片 -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <h3 style="margin: 0; font-size: 16px;">🧾 一般支出紀錄</h3>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">機票、網卡保險、行前預付等不綁景點的花費</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddGeneralExp" style="flex-shrink: 0;">＋ 記一筆</button>
+        </div>
+        <div id="generalExpensesList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">支出時間分布</h3>
+        <div id="dailyExpenseStats"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">類別支出分布</h3>
+        <div id="categoryExpenseStats"></div>
+      </div>
+
       <div class="card gmap-sync-card">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;">
           <div>
@@ -963,30 +1035,6 @@
           <button type="button" class="btn btn-primary btn-sm" id="btnQuickPush">⬆️ 上傳到雲端</button>
           <button type="button" class="btn btn-soft btn-sm" id="btnQuickPull">⬇️ 從雲端下載</button>
         </div>
-      </div>
-
-      <div class="card day-summary-card">
-        <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">旅程累計總支出（日幣 / 台幣分開計算）</div>
-        <div class="budget-dual-grid">
-          <div class="budget-kpi">
-            <div class="budget-kpi-label">當地日幣支出 (JPY)</div>
-            <div class="budget-kpi-val" style="color: var(--accent);" id="budgetTotalJPY">¥0</div>
-          </div>
-          <div class="budget-kpi">
-            <div class="budget-kpi-label">台灣先付台幣 (TWD)</div>
-            <div class="budget-kpi-val" style="color: var(--twd-color);" id="budgetTotalTWD">NT$0</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin: 0 0 14px; font-size: 16px;">每日支出分布</h3>
-        <div id="dailyExpenseStats"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin: 0 0 14px; font-size: 16px;">類別支出分布</h3>
-        <div id="categoryExpenseStats"></div>
       </div>
 
       <div class="card">
@@ -1023,12 +1071,16 @@
     </nav>
   </div>
 
-  <!-- 彈窗 1：新增 / 編輯行程與記帳 -->
+  <!-- 彈窗 1：新增 / 編輯每日行程 -->
   <div id="modalItinerary" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
         <h3 class="modal-title" id="itineraryModalTitle">新增行程 / 支出</h3>
         <button type="button" class="close-btn" data-close="modalItinerary">✕</button>
+      </div>
+      <div id="switchModeBanner" class="switch-mode-banner">
+        <span>要記機票、保險等不綁景點的花費？</span>
+        <button type="button" id="btnSwitchToGeneralExp" class="btn btn-primary btn-sm" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">改記一般支出</button>
       </div>
       <form id="itineraryForm">
         <input type="hidden" id="itItemId" />
@@ -1083,6 +1135,68 @@
         <div style="display: flex; gap: 10px; margin-top: 16px;">
           <button type="button" id="btnDeleteItinerary" class="btn btn-danger-soft" style="display: none;">刪除</button>
           <button type="submit" class="btn btn-primary" style="flex: 1;">儲存行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 8（新增）：一般支出紀錄（不綁景點與日期） -->
+  <div id="modalGeneralExpense" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="generalExpModalTitle">新增一般支出紀錄</h3>
+        <button type="button" class="close-btn" data-close="modalGeneralExpense">✕</button>
+      </div>
+      <form id="generalExpForm">
+        <input type="hidden" id="geId" />
+        <div class="form-group">
+          <label class="form-label" for="geName">支出項目名稱 *</label>
+          <input type="text" id="geName" class="form-control" placeholder="例如：沖繩來回機票、eSIM 網卡、旅平險" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="geCat">支出類別</label>
+            <select id="geCat" class="form-control">
+              <option value="機票">✈️ 機票</option>
+              <option value="住宿">🏨 住宿預付</option>
+              <option value="交通">🚗 租車／交通</option>
+              <option value="網卡保險">🛡️ 網卡／保險</option>
+              <option value="購物">🛍️ 購物</option>
+              <option value="餐飲">🍜 餐飲</option>
+              <option value="景點">🎫 票券／景點</option>
+              <option value="其他">🧾 其他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="geDate">消費日期</label>
+            <input type="date" id="geDate" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">幣別選擇</label>
+            <input type="hidden" id="geCurrency" value="TWD" />
+            <div class="currency-toggle">
+              <button type="button" class="currency-opt" id="geCurrJpy">日幣 ¥</button>
+              <button type="button" class="currency-opt active-twd" id="geCurrTwd">台幣 NT$</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="geCost">花費金額 *</label>
+            <input type="number" id="geCost" class="form-control" min="0" step="1" value="" placeholder="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="geNote">備註（訂位代號 / 航班 / 刷哪張卡）</label>
+          <textarea id="geNote" class="form-control" placeholder="例如：虎航去回、訂位代號 ABC123"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btnDeleteGeneralExp" class="btn btn-danger-soft" style="display: none;">刪除</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">儲存支出</button>
         </div>
       </form>
     </div>
@@ -1344,7 +1458,6 @@
       const STORAGE_KEY = 'okinawa_trip_notebook_v2';
       const CLOUD_CFG_KEY = 'okinawa_cloud_config_v1';
 
-      // 真實經緯度投影參數 (精準對應沖繩本島與離島)
       const BASE_W = 320, BASE_H = 400;
       const LNG_MIN = 127.58, LNG_SPAN = 0.80;
       const LAT_MAX = 26.91, LAT_SPAN = 0.88;
@@ -1361,7 +1474,6 @@
         return { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
       }
 
-      // 沖繩本島真實 GPS 海岸線轉折點（順時針，確保地圖與圖釘 100% 吻合）
       const OKINAWA_COASTLINE = [
         [26.873, 128.264], [26.854, 128.295], [26.742, 128.322], [26.712, 128.292],
         [26.645, 128.208], [26.601, 128.141], [26.545, 128.055], [26.481, 127.988],
@@ -1409,7 +1521,6 @@
 
         const divNorthY = projectToSvg(26.55, 127.6).y.toFixed(1);
         const divMidY = projectToSvg(26.25, 127.6).y.toFixed(1);
-
         const nahaPt = projectToSvg(26.215, 127.685);
         const chatanPt = projectToSvg(26.316, 127.765);
         const onnaPt = projectToSvg(26.498, 127.862);
@@ -1436,7 +1547,6 @@
         `;
       }
 
-      // 具體景點 + 全沖繩26市町村鄉鎮定位字典（越具體放越前面）
       const OKINAWA_LANDMARKS = [
         [['那霸機場', '那覇空港', 'naha airport'], 26.2048, 127.6458, '南部/那霸'],
         [['國際通', '国際通り', 'kokusai'], 26.2153, 127.6845, '南部/那霸'],
@@ -1476,7 +1586,6 @@
         [['心形岩', 'ティーヌ浜'], 26.7121, 128.0193, '北部'],
         [['古宇利', '蝦蝦飯', 'kouri'], 26.7050, 128.0220, '北部'],
         [['邊戶岬', '大石林山'], 26.8726, 128.2636, '北部'],
-        // 市町村鄉鎮層級對照（只要名稱或備註出現城鎮名就能對位）
         [['國頭', '国頭', 'kunigami'], 26.742, 128.173, '北部'],
         [['大宜味', 'ogimi'], 26.697, 128.117, '北部'],
         [['東村', 'higashi'], 26.601, 128.141, '北部'],
@@ -1516,6 +1625,7 @@
             { id: 'd3', label: 'Day 3', sub: '', theme: '' }
           ],
           itineraries: [],
+          generalExpenses: [],
           savedPlaces: [],
           gmapLists: [],
           webNotes: []
@@ -1540,15 +1650,21 @@
       let mapView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
       let pickerView = { x: 0, y: 0, w: BASE_W, h: BASE_H };
 
+      function ensureArrays(obj) {
+        if (!Array.isArray(obj.generalExpenses)) obj.generalExpenses = [];
+        if (!Array.isArray(obj.savedPlaces)) obj.savedPlaces = [];
+        if (!Array.isArray(obj.gmapLists)) obj.gmapLists = [];
+        if (!Array.isArray(obj.webNotes)) obj.webNotes = [];
+        return obj;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.itineraries)) {
-              if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
-              if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
-              if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+              ensureArrays(parsed);
               if (typeof parsed.updatedAt !== 'number') parsed.updatedAt = Date.now();
               return parsed;
             }
@@ -1611,7 +1727,7 @@
         try {
           const ts = state.updatedAt || Date.now();
           state.updatedAt = ts;
-          const summary = `行程:${state.itineraries.length} 地點:${state.savedPlaces.length} 情報:${state.webNotes.length}`;
+          const summary = `行程:${state.itineraries.length} 支出:${state.generalExpenses.length} 地點:${state.savedPlaces.length} 情報:${state.webNotes.length}`;
           const res = await fetch(cloudCfg.syncUrl, {
             method: 'POST',
             redirect: 'follow',
@@ -1660,9 +1776,7 @@
           }
           const parsed = JSON.parse(json.data);
           if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.itineraries)) throw new Error('雲端資料格式不正確');
-          if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
-          if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
-          if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+          ensureArrays(parsed);
 
           state = parsed;
           cloudCfg.hasUnsynced = false;
@@ -1745,9 +1859,7 @@
         if (!text) return null;
         const lower = text.toLowerCase();
         for (const [keywords, lat, lng, area] of OKINAWA_LANDMARKS) {
-          if (keywords.some(kw => lower.includes(kw))) {
-            return { lat, lng, area };
-          }
+          if (keywords.some(kw => lower.includes(kw))) return { lat, lng, area };
         }
         return null;
       }
@@ -1834,7 +1946,6 @@
 
       function clientToSvgPoint(svgEl, view, clientX, clientY) {
         const rect = svgEl.getBoundingClientRect();
-        // 考量 preserveAspectRatio="xMidYMid meet" 在不同寬高比容器的真實映射
         const scale = Math.min(rect.width / view.w, rect.height / view.h);
         const renderedW = view.w * scale;
         const renderedH = view.h * scale;
@@ -1861,6 +1972,11 @@
       }
       function fmtJPY(num) { return '¥' + Math.round(Number(num) || 0).toLocaleString('en-US'); }
       function fmtTWD(num) { return 'NT$' + Math.round(Number(num) || 0).toLocaleString('en-US'); }
+      function todayIso() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
 
       function sumByCurrency(items) {
         return items.reduce((acc, it) => {
@@ -1922,9 +2038,11 @@
       function getCategoryColor(cat) {
         switch (cat) {
           case '景點': return '#216E7D';
-          case '美食': return '#C8644B';
+          case '美食': case '餐飲': return '#C8644B';
           case '購物': return '#88589C';
           case '住宿': return '#467A56';
+          case '機票': return '#2B5B84';
+          case '網卡保險': return '#9C6522';
           default: return '#5B6770';
         }
       }
@@ -1949,7 +2067,7 @@
 
       function renderHeader() {
         document.getElementById('tripTitleBtn').textContent = state.tripTitle || '沖繩旅行筆記';
-        const totals = sumByCurrency(state.itineraries);
+        const totals = sumByCurrency([...state.itineraries, ...state.generalExpenses]);
         document.getElementById('headerTotalJPY').textContent = fmtJPY(totals.jpy);
         document.getElementById('headerTotalTWD').textContent = fmtTWD(totals.twd);
       }
@@ -2227,18 +2345,53 @@
       }
 
       function renderBudgetView() {
-        const totals = sumByCurrency(state.itineraries);
+        const allItems = [...state.itineraries, ...state.generalExpenses];
+        const totals = sumByCurrency(allItems);
         document.getElementById('budgetTotalJPY').textContent = fmtJPY(totals.jpy);
         document.getElementById('budgetTotalTWD').textContent = fmtTWD(totals.twd);
 
-        const dailyRows = state.days.map(d => ({
-          label: d.label + (d.sub ? ` (${d.sub})` : ''),
-          ...sumByCurrency(state.itineraries.filter(i => i.dayId === d.id))
-        }));
-        const maxDayJpy = Math.max(1, ...dailyRows.map(r => r.jpy));
-        const maxDayTwd = Math.max(1, ...dailyRows.map(r => r.twd));
+        // 1) 一般支出列表
+        const genListEl = document.getElementById('generalExpensesList');
+        if (state.generalExpenses.length === 0) {
+          genListEl.innerHTML = `
+            <div style="padding: 18px 12px; text-align: center; color: var(--text-sub); font-size: 13px; background: var(--bg-page); border: 1px dashed var(--border); border-radius: var(--radius-md);">
+              尚無一般支出紀錄，點右上角「＋ 記一筆」即可記錄機票或雜支 ✈️
+            </div>`;
+        } else {
+          const sortedGen = [...state.generalExpenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          genListEl.innerHTML = `<div class="gen-exp-list">` + sortedGen.map(ge => {
+            const curr = (ge.currency || 'TWD') === 'JPY' ? 'JPY' : 'TWD';
+            return `
+              <div class="gen-exp-item">
+                <div class="gen-exp-info">
+                  <div class="gen-exp-meta">
+                    <span class="cat-tag" data-cat="${esc(ge.cat)}">${esc(ge.cat)}</span>
+                    ${ge.date ? `<span class="gen-exp-date">${esc(ge.date)}</span>` : ''}
+                  </div>
+                  <div class="gen-exp-name">${esc(ge.name)}</div>
+                  ${ge.note ? `<div class="gen-exp-note">${esc(ge.note)}</div>` : ''}
+                </div>
+                <div class="gen-exp-right">
+                  <div class="item-price ${curr.toLowerCase()}">${curr === 'TWD' ? fmtTWD(ge.cost) : fmtJPY(ge.cost)}</div>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-ge="${esc(ge.id)}" aria-label="編輯">✏️</button>
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
 
-        document.getElementById('dailyExpenseStats').innerHTML = dailyRows.map(r => `
+        // 2) 時間分布（一般支出 ＋ 每日行程）
+        const timeRows = [
+          { label: '一般支出 / 行前預付', ...sumByCurrency(state.generalExpenses) },
+          ...state.days.map(d => ({
+            label: d.label + (d.sub ? ` (${d.sub})` : ''),
+            ...sumByCurrency(state.itineraries.filter(i => i.dayId === d.id))
+          }))
+        ];
+        const maxDayJpy = Math.max(1, ...timeRows.map(r => r.jpy));
+        const maxDayTwd = Math.max(1, ...timeRows.map(r => r.twd));
+
+        document.getElementById('dailyExpenseStats').innerHTML = timeRows.map(r => `
           <div class="stat-row">
             <div class="stat-row-top">
               <span>${esc(r.label)}</span>
@@ -2254,8 +2407,13 @@
           </div>
         `).join('');
 
-        const cats = ['住宿', '交通', '美食', '購物', '景點'];
-        const catRows = cats.map(c => ({ cat: c, ...sumByCurrency(state.itineraries.filter(i => i.cat === c)) }));
+        // 3) 類別分布（合併行程與一般支出）
+        const normalizeCat = (c) => (c === '餐飲' ? '美食' : c);
+        const cats = ['機票', '住宿', '交通', '網卡保險', '美食', '購物', '景點', '其他'];
+        const catRows = cats.map(c => ({
+          cat: c,
+          ...sumByCurrency(allItems.filter(i => normalizeCat(i.cat) === c))
+        }));
         const maxCatJpy = Math.max(1, ...catRows.map(r => r.jpy));
         const maxCatTwd = Math.max(1, ...catRows.map(r => r.twd));
 
@@ -2315,9 +2473,7 @@
         document.getElementById('plLat').value = lat;
         document.getElementById('plLng').value = lng;
         document.getElementById('plExact').value = exact ? '1' : '0';
-        if (updateInput) {
-          document.getElementById('plCoordsInput').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        }
+        if (updateInput) document.getElementById('plCoordsInput').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
         document.getElementById('plArea').value = detectAreaByLat(lat);
         renderPickerPin();
       }
@@ -2493,7 +2649,6 @@
           applyMainMapViewBox();
         });
 
-        // 彈窗內小地圖：支援電腦滑鼠與手機觸控點選
         const pickerSvg = document.getElementById('pickerSvg');
         let pDrag = false, pMoved = false, pSX = 0, pSY = 0, pVX = 0, pVY = 0;
 
@@ -2630,6 +2785,8 @@
       document.getElementById('itCurrTwd').addEventListener('click', () => setCurrencyToggle('itCurrency', 'itCurrJpy', 'itCurrTwd', 'TWD'));
       document.getElementById('qsCurrJpy').addEventListener('click', () => setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'JPY'));
       document.getElementById('qsCurrTwd').addEventListener('click', () => setCurrencyToggle('qsCurrency', 'qsCurrJpy', 'qsCurrTwd', 'TWD'));
+      document.getElementById('geCurrJpy').addEventListener('click', () => setCurrencyToggle('geCurrency', 'geCurrJpy', 'geCurrTwd', 'JPY'));
+      document.getElementById('geCurrTwd').addEventListener('click', () => setCurrencyToggle('geCurrency', 'geCurrJpy', 'geCurrTwd', 'TWD'));
 
       const dateStripEl = document.getElementById('dateStrip');
       dateStripEl.addEventListener('wheel', (e) => {
@@ -2668,6 +2825,7 @@
 
       document.getElementById('btnAddItinerary').addEventListener('click', () => {
         document.getElementById('itineraryModalTitle').textContent = '新增行程 / 支出';
+        document.getElementById('switchModeBanner').style.display = 'flex';
         document.getElementById('itItemId').value = '';
         populateDaySelect('itDayId', state.activeDayId);
         document.getElementById('itTime').value = '10:00';
@@ -2681,6 +2839,81 @@
         openModal('modalItinerary');
       });
 
+      // 從新增行程彈窗一鍵切換到一般支出彈窗
+      function openGeneralExpenseModal(prefill = {}) {
+        document.getElementById('generalExpModalTitle').textContent = prefill.id ? '編輯一般支出紀錄' : '新增一般支出紀錄';
+        document.getElementById('geId').value = prefill.id || '';
+        document.getElementById('geName').value = prefill.name || '';
+        document.getElementById('geCat').value = prefill.cat || '機票';
+        document.getElementById('geDate').value = prefill.date || todayIso();
+        setCurrencyToggle('geCurrency', 'geCurrJpy', 'geCurrTwd', prefill.currency || 'TWD');
+        document.getElementById('geCost').value = prefill.cost !== undefined ? prefill.cost : '';
+        document.getElementById('geNote').value = prefill.note || '';
+        document.getElementById('btnDeleteGeneralExp').style.display = prefill.id ? 'inline-flex' : 'none';
+        openModal('modalGeneralExpense');
+      }
+
+      document.getElementById('btnSwitchToGeneralExp').addEventListener('click', () => {
+        const typedName = document.getElementById('itName').value.trim();
+        const typedCost = Number(document.getElementById('itCost').value) || 0;
+        const typedCurr = document.getElementById('itCurrency').value || 'TWD';
+        const typedNote = document.getElementById('itNote').value.trim();
+        closeModal('modalItinerary');
+        openGeneralExpenseModal({
+          name: typedName,
+          cost: typedCost > 0 ? typedCost : '',
+          currency: typedCost > 0 ? typedCurr : 'TWD',
+          note: typedNote
+        });
+      });
+
+      document.getElementById('btnAddGeneralExp').addEventListener('click', () => openGeneralExpenseModal());
+
+      document.getElementById('generalExpensesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-ge]');
+        if (!btn) return;
+        const ge = state.generalExpenses.find(x => x.id === btn.dataset.editGe);
+        if (ge) openGeneralExpenseModal(ge);
+      });
+
+      document.getElementById('generalExpForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('geId').value;
+        const name = document.getElementById('geName').value.trim();
+        if (!name) return;
+        const payload = {
+          name,
+          cat: document.getElementById('geCat').value,
+          date: document.getElementById('geDate').value || todayIso(),
+          currency: document.getElementById('geCurrency').value || 'TWD',
+          cost: Math.max(0, Number(document.getElementById('geCost').value) || 0),
+          note: document.getElementById('geNote').value.trim()
+        };
+        if (id) {
+          const idx = state.generalExpenses.findIndex(x => x.id === id);
+          if (idx > -1) state.generalExpenses[idx] = { ...state.generalExpenses[idx], ...payload };
+          showToast('已更新一般支出');
+        } else {
+          state.generalExpenses.unshift({ id: uid('ge'), ...payload });
+          showToast('已記錄一般支出！');
+        }
+        saveState();
+        closeModal('modalGeneralExpense');
+        renderAll();
+      });
+
+      document.getElementById('btnDeleteGeneralExp').addEventListener('click', () => {
+        const id = document.getElementById('geId').value;
+        if (!id) return;
+        if (confirm('確定要刪除這筆一般支出紀錄嗎？')) {
+          state.generalExpenses = state.generalExpenses.filter(x => x.id !== id);
+          saveState();
+          closeModal('modalGeneralExpense');
+          renderAll();
+          showToast('已刪除支出紀錄');
+        }
+      });
+
       document.getElementById('timelineList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -2692,6 +2925,7 @@
           const item = state.itineraries.find(it => it.id === id);
           if (!item) return;
           document.getElementById('itineraryModalTitle').textContent = '編輯行程 / 支出';
+          document.getElementById('switchModeBanner').style.display = 'none';
           document.getElementById('itItemId').value = item.id;
           populateDaySelect('itDayId', item.dayId);
           document.getElementById('itTime').value = item.time || '10:00';
@@ -3125,9 +3359,7 @@
           try {
             const parsed = JSON.parse(evt.target.result);
             if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.itineraries)) throw new Error('格式不符');
-            if (!Array.isArray(parsed.savedPlaces)) parsed.savedPlaces = [];
-            if (!Array.isArray(parsed.gmapLists)) parsed.gmapLists = [];
-            if (!Array.isArray(parsed.webNotes)) parsed.webNotes = [];
+            ensureArrays(parsed);
             state = parsed;
             saveState();
             renderAll();
@@ -3141,7 +3373,7 @@
       });
 
       document.getElementById('btnClearAllData').addEventListener('click', () => {
-        if (confirm('確定要清空此裝置上的所有行程、地點、情報筆記與支出並全部歸零嗎？')) {
+        if (confirm('確定要清空此裝置上的所有行程、地點、支出與情報筆記並全部歸零嗎？')) {
           state = getZeroData();
           selectedRouteIds = [];
           selectedPlaceOnMap = null;
