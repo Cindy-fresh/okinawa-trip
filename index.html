@@ -13,6 +13,7 @@
       --bg-page: #F7F5EE; --bg-card: rgba(255, 255, 255, 0.96); --bg-subtle: #ECE7DC;
       --primary: #216E7D; --primary-dark: #16515D; --primary-light: #E6F2F4;
       --accent: #C8644B; --accent-light: #FAEDE9; --twd-color: #467A56; --twd-light: #EAF3EC;
+      --exp-color: #C9832B;
       --text-main: #282D30; --text-sub: #676D70; --border: #E2DDD1;
       --shadow-sm: 0 2px 10px rgba(33, 60, 68, 0.05); --shadow-md: 0 8px 24px rgba(33, 60, 68, 0.12);
       --radius-lg: 16px; --radius-md: 12px; --radius-sm: 8px;
@@ -87,6 +88,10 @@
     .btn-sm { min-height: 36px; padding: 5px 11px; font-size: 13px; border-radius: var(--radius-sm); }
     .btn-xs { min-height: 28px; padding: 2px 8px; font-size: 12px; border-radius: 6px; }
     .btn-block { width: 100%; }
+
+    /* 防長網址文字破版 */
+    .break-text { overflow-wrap: anywhere; word-break: break-word; }
+
     .timeline-list { display: flex; flex-direction: column; gap: 12px; }
     .itinerary-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); }
     .itinerary-item.done { opacity: 0.62; background: rgba(250, 249, 246, 0.88); }
@@ -100,13 +105,14 @@
     .cat-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg-subtle); color: var(--text-sub); }
     .cat-tag[data-cat="景點"], .cat-tag[data-cat="景點交通"] { background: #E6F2F4; color: #216E7D; }
     .cat-tag[data-cat="美食"], .cat-tag[data-cat="美食推薦"], .cat-tag[data-cat="餐飲"] { background: #FBECE6; color: #B8523A; }
+    .cat-tag[data-cat="體驗"] { background: #FCF2E3; color: #9E621B; }
     .cat-tag[data-cat="購物"], .cat-tag[data-cat="購物優惠"] { background: #F4ECF7; color: #7A4B8E; }
     .cat-tag[data-cat="住宿"], .cat-tag[data-cat="票券訂單"] { background: #EAF3EC; color: #3D704C; }
     .cat-tag[data-cat="交通"], .cat-tag[data-cat="行前攻略"] { background: #ECEFF2; color: #4A5A6A; }
     .cat-tag[data-cat="機票"] { background: #E5EEF7; color: #2B5B84; }
     .cat-tag[data-cat="網卡保險"] { background: #FDF3E3; color: #9C6522; }
-    .item-name { font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; word-break: break-word; }
-    .item-note { font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; }
+    .item-name { font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; overflow-wrap: anywhere; word-break: break-word; }
+    .item-note { font-size: 13px; color: var(--text-sub); margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
     .item-price { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; padding: 2px 8px; border-radius: 8px; }
     .item-price.jpy { color: var(--accent); background: var(--accent-light); }
     .item-price.twd { color: var(--twd-color); background: var(--twd-light); }
@@ -138,7 +144,6 @@
     .gmap-iframe-wrap.active { display: block; }
     .gmap-iframe-wrap iframe { width: 100%; height: 350px; border: 0; display: block; }
 
-    /* 網頁內路線車程試算面板 */
     .map-route-panel { display: none; margin-top: 12px; padding: 12px; border-radius: var(--radius-md); background: #FBF7F4; border: 1px solid #E8CFC6; }
     .map-route-panel.visible { display: block; }
     .route-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -150,11 +155,14 @@
     .filter-pill { min-height: 36px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-sub); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
     .search-input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg-card); font-family: inherit; font-size: 16px; color: var(--text-main); margin-bottom: 10px; }
-    .place-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .place-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
     .place-card.selected-route { border-color: var(--accent); background: #FFFBF9; }
     .place-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .place-check-label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .place-check-label { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; min-width: 0; }
     .place-checkbox { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .place-note-wrap { font-size: 13px; color: var(--text-sub); margin: 8px 0 0 32px; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+    .place-link-wrap { margin: 8px 0 0 32px; max-width: calc(100% - 32px); }
+
     .route-floating-bar {
       position: sticky; bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 10px); z-index: 25;
       background: var(--primary-dark); color: #FFFFFF; border-radius: var(--radius-lg); padding: 12px 14px;
@@ -162,15 +170,15 @@
     }
     .route-floating-bar.visible { display: flex; }
 
-    .note-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .note-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 15px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
     .note-card.pinned { border-left: 4px solid var(--accent); background: linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(253,248,245,0.96) 100%); }
     .note-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-    .note-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 4px 0 0; word-break: break-word; }
+    .note-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 4px 0 0; overflow-wrap: anywhere; word-break: break-word; }
     .pin-btn { min-width: 36px; min-height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #FFFFFF; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .pin-btn.active { background: var(--accent-light); border-color: var(--accent); }
-    .note-url-box { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px; margin: 6px 0 4px; border-radius: 8px; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .note-url-box { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px; margin: 4px 0 2px; border-radius: 8px; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 600; text-decoration: none; }
     .note-url-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .note-content { font-size: 14px; color: var(--text-main); margin: 8px 0 0; white-space: pre-line; word-break: break-word; line-height: 1.6; }
+    .note-content { font-size: 14px; color: var(--text-main); margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; line-height: 1.6; }
     .note-content.collapsed { max-height: 112px; overflow: hidden; }
     .note-expand-btn { border: none; background: transparent; color: var(--primary); font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 0 0; cursor: pointer; }
     .note-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -192,8 +200,8 @@
     .gen-exp-info { min-width: 0; flex: 1; }
     .gen-exp-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
     .gen-exp-date { font-size: 11px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-    .gen-exp-name { font-size: 15px; font-weight: 700; color: var(--text-main); word-break: break-word; }
-    .gen-exp-note { font-size: 12px; color: var(--text-sub); margin-top: 2px; white-space: pre-line; }
+    .gen-exp-name { font-size: 15px; font-weight: 700; color: var(--text-main); overflow-wrap: anywhere; word-break: break-word; }
+    .gen-exp-note { font-size: 12px; color: var(--text-sub); margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
     .gen-exp-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .switch-mode-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--primary-light); border: 1px dashed var(--primary); border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 12px; color: var(--primary-dark); font-weight: 600; }
     .budget-dual-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
@@ -337,13 +345,13 @@
         <div class="map-legend">
           <span class="legend-item"><span class="legend-dot" style="background:#216E7D;"></span>景點</span>
           <span class="legend-item"><span class="legend-dot" style="background:#C8644B;"></span>美食</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#C9832B;"></span>體驗</span>
           <span class="legend-item"><span class="legend-dot" style="background:#88589C;"></span>購物</span>
           <span class="legend-item"><span class="legend-dot" style="background:#467A56;"></span>住宿</span>
           <span class="legend-item"><span class="legend-dot" style="background:#5B6770;"></span>交通</span>
           <span class="legend-item" style="margin-left:auto; font-weight:500;">(實框=精準 / 虛框=估計)</span>
         </div>
 
-        <!-- 勾選多個地點後，直接在網頁顯示路線編號與逐段車程 -->
         <div id="mapRoutePanel" class="map-route-panel">
           <div class="route-panel-head">
             <div>
@@ -373,6 +381,7 @@
         <button type="button" class="filter-pill active" data-cat="全部">全部類別</button>
         <button type="button" class="filter-pill" data-cat="景點">🏖️ 景點</button>
         <button type="button" class="filter-pill" data-cat="美食">🍜 美食</button>
+        <button type="button" class="filter-pill" data-cat="體驗">🎨 體驗</button>
         <button type="button" class="filter-pill" data-cat="購物">🛍️ 購物</button>
         <button type="button" class="filter-pill" data-cat="住宿">🏨 住宿</button>
         <button type="button" class="filter-pill" data-cat="交通">🚗 交通</button>
@@ -454,8 +463,8 @@
                 <label class="form-label" for="geCat">支出類別</label>
                 <select id="geCat" class="form-control">
                   <option value="機票">✈️ 機票</option><option value="住宿">🏨 住宿預付</option><option value="交通">🚗 租車／交通</option>
-                  <option value="網卡保險">🛡️ 網卡／保險</option><option value="購物">🛍️ 購物</option><option value="餐飲">🍜 餐飲</option>
-                  <option value="景點">🎫 票券／景點</option><option value="其他">🧾 其他</option>
+                  <option value="網卡保險">🛡️ 網卡／保險</option><option value="體驗">🎨 體驗活動</option><option value="購物">🛍️ 購物</option>
+                  <option value="餐飲">🍜 餐飲</option><option value="景點">🎫 票券／景點</option><option value="其他">🧾 其他</option>
                 </select>
               </div>
               <div class="form-group"><label class="form-label" for="geDate">消費日期</label><input type="date" id="geDate" class="form-control" /></div>
@@ -534,7 +543,7 @@
           <div class="form-group"><label class="form-label" for="itCost">花費金額</label><input type="text" inputmode="numeric" id="itCost" class="form-control" placeholder="0" /></div>
         </div>
         <div class="form-grid-2">
-          <div class="form-group"><label class="form-label" for="itCat">類別</label><select id="itCat" class="form-control"><option value="景點">景點</option><option value="美食">美食</option><option value="購物">購物</option><option value="住宿">住宿</option><option value="交通">交通</option></select></div>
+          <div class="form-group"><label class="form-label" for="itCat">類別</label><select id="itCat" class="form-control"><option value="景點">景點</option><option value="美食">美食</option><option value="體驗">體驗</option><option value="購物">購物</option><option value="住宿">住宿</option><option value="交通">交通</option></select></div>
           <div class="form-group"><label class="form-label" for="itQuery">Google Maps 搜尋字/網址</label><input type="text" id="itQuery" class="form-control" placeholder="選填，預設同名稱" /></div>
         </div>
         <div class="form-group"><label class="form-label" for="itNote">備註（訂單編號 / MapCode / 注意事項）</label><textarea id="itNote" class="form-control" placeholder="記錄訂位代號、停車位置..."></textarea></div>
@@ -543,23 +552,27 @@
     </div>
   </div>
 
-  <!-- 彈窗 2：已存地點 -->
+  <!-- 彈窗 2：已存地點（新增「體驗」分類與「官網/訂位連結」欄位） -->
   <div id="modalPlace" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head"><h3 class="modal-title" id="placeModalTitle">新增已存地點</h3><button type="button" class="close-btn" data-close="modalPlace">✕</button></div>
       <form id="placeForm">
         <input type="hidden" id="plId" /><input type="hidden" id="plLat" /><input type="hidden" id="plLng" /><input type="hidden" id="plCoordSource" value="none" />
-        <div class="form-group"><label class="form-label" for="plUrl">Google Maps 網址（含座標長網址自動抓取；短網址可按下方搜尋定位）</label><input type="text" id="plUrl" class="form-control" placeholder="貼上 Google Maps 網址或搜尋字" /></div>
+        <div class="form-group"><label class="form-label" for="plUrl">Google Maps 網址（含座標長網址自動抓取；短網址可用下方搜尋定位）</label><input type="text" id="plUrl" class="form-control" placeholder="貼上 Google Maps 網址或搜尋字" /></div>
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label class="form-label" for="plName" style="margin: 0;">地點名稱 *</label>
             <button type="button" id="btnGeocodePlace" class="btn btn-soft btn-sm" style="min-height: 30px; padding: 3px 10px; font-size: 12px;">🔍 自動搜尋定位</button>
           </div>
-          <input type="text" id="plName" class="form-control" placeholder="例如：百年古家 大家、古宇利蝦蝦飯" required />
+          <input type="text" id="plName" class="form-control" placeholder="例如：琉球窯體驗、百年古家 大家" required />
         </div>
         <div class="form-grid-2">
-          <div class="form-group"><label class="form-label" for="plCat">分類（釘子顏色）</label><select id="plCat" class="form-control"><option value="景點">景點 (海藍)</option><option value="美食">美食 (橘紅)</option><option value="購物">購物 (紫芋)</option><option value="住宿">住宿 (松綠)</option><option value="交通">交通 (岩灰)</option></select></div>
+          <div class="form-group"><label class="form-label" for="plCat">分類（釘子顏色）</label><select id="plCat" class="form-control"><option value="景點">景點 (海藍)</option><option value="美食">美食 (橘紅)</option><option value="體驗">體驗 (金棕)</option><option value="購物">購物 (紫芋)</option><option value="住宿">住宿 (松綠)</option><option value="交通">交通 (岩灰)</option></select></div>
           <div class="form-group"><label class="form-label" for="plArea">沖繩區域</label><select id="plArea" class="form-control"><option value="南部/那霸">南部 / 那霸</option><option value="中部">中部 / 北谷恩納</option><option value="北部">北部 / 名護本部</option></select></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="plLink">相關網址（官網 / Klook / 訂位連結，選填）</label>
+          <input type="text" id="plLink" class="form-control" placeholder="https://..." />
         </div>
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -626,7 +639,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 6：情報筆記（含圖片貼上與上傳） -->
+  <!-- 彈窗 6：情報筆記 -->
   <div id="modalWebNote" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head"><h3 class="modal-title" id="webNoteModalTitle">新增情報 / 網頁筆記</h3><button type="button" class="close-btn" data-close="modalWebNote">✕</button></div>
@@ -680,7 +693,7 @@
 
       const STORAGE_KEY = 'okinawa_trip_notebook_v2';
       const CLOUD_CFG_KEY = 'okinawa_cloud_config_v1';
-      const BASE_W = 320, BASE_H = 400, MIN_VIEW_W = 10; // 最高支援 32x 放大 (320 / 10)
+      const BASE_W = 320, BASE_H = 400, MIN_VIEW_W = 10;
       const LNG_MIN = 127.58, LNG_SPAN = 0.80, LAT_MAX = 26.91, LAT_SPAN = 0.88;
 
       function projectToSvg(lat, lng) {
@@ -706,25 +719,27 @@
         return closed ? d + ' Z' : d;
       }
 
+      // 修正南部奧武島水道、豐見城瀨長島水道與北部羽地內海海岸線，確保不與離島疊圖
       const OKINAWA_COASTLINE = [
         [26.873,128.264],[26.868,128.282],[26.854,128.296],[26.815,128.316],[26.746,128.326],[26.718,128.308],
         [26.685,128.258],[26.645,128.208],[26.605,128.146],[26.578,128.108],[26.550,128.075],[26.535,128.036],
         [26.512,128.012],[26.480,127.992],[26.462,127.965],[26.445,127.932],[26.430,127.890],[26.425,127.835],
         [26.405,127.848],[26.382,127.858],[26.356,127.878],[26.338,127.902],[26.316,127.916],[26.304,127.908],
         [26.318,127.874],[26.312,127.842],[26.292,127.812],[26.265,127.792],[26.235,127.775],[26.205,127.759],
-        [26.188,127.782],[26.180,127.814],[26.173,127.831],[26.154,127.818],[26.135,127.788],[26.118,127.755],
-        [26.104,127.720],[26.084,127.690],[26.077,127.672],[26.098,127.656],[26.126,127.661],[26.152,127.652],
-        [26.182,127.648],[26.205,127.642],[26.218,127.664],[26.234,127.680],[26.263,127.698],[26.286,127.732],
-        [26.316,127.754],[26.342,127.743],[26.375,127.733],[26.412,127.717],[26.441,127.712],[26.446,127.738],
-        [26.444,127.772],[26.472,127.812],[26.498,127.850],[26.506,127.848],[26.526,127.895],[26.535,127.926],
-        [26.564,127.968],[26.588,127.981],[26.598,127.954],[26.612,127.912],[26.634,127.888],[26.658,127.880],
-        [26.695,127.875],[26.709,127.884],[26.695,127.932],[26.688,127.992],[26.645,128.012],[26.678,128.065],
-        [26.700,128.118],[26.742,128.172],[26.798,128.208],[26.842,128.242]
+        [26.188,127.782],[26.180,127.814],[26.173,127.831],[26.154,127.818],[26.140,127.790],[26.136,127.774],
+        [26.127,127.758],[26.114,127.734],[26.096,127.710],[26.077,127.672],[26.098,127.656],[26.126,127.661],
+        [26.156,127.651],[26.176,127.653],[26.192,127.648],[26.205,127.642],[26.218,127.664],[26.234,127.680],
+        [26.263,127.698],[26.286,127.732],[26.316,127.754],[26.342,127.743],[26.375,127.733],[26.412,127.717],
+        [26.441,127.712],[26.446,127.738],[26.444,127.772],[26.472,127.812],[26.498,127.850],[26.506,127.848],
+        [26.526,127.895],[26.535,127.926],[26.564,127.968],[26.588,127.981],[26.598,127.954],[26.612,127.912],
+        [26.634,127.888],[26.658,127.880],[26.695,127.875],[26.709,127.884],[26.695,127.932],[26.688,127.990],
+        [26.642,127.995],[26.640,128.020],[26.654,128.042],[26.680,128.075],[26.700,128.118],[26.742,128.172],
+        [26.798,128.208],[26.842,128.242]
       ];
       const OKINAWA_ISLAND_SHAPES = [
         [[26.730,127.785],[26.726,127.828],[26.708,127.825],[26.704,127.758],[26.718,127.746]],
         [[26.714,128.022],[26.706,128.034],[26.696,128.025],[26.702,128.010]],
-        [[26.675,128.012],[26.666,128.028],[26.652,128.018],[26.660,128.000]],
+        [[26.672,128.012],[26.664,128.026],[26.653,128.016],[26.660,128.000]],
         [[26.656,127.864],[26.645,127.872],[26.634,127.862],[26.644,127.854]],
         [[26.348,127.946],[26.346,127.968],[26.334,127.962],[26.336,127.938]],
         [[26.374,127.982],[26.364,127.994],[26.352,127.982],[26.362,127.970]],
@@ -732,8 +747,8 @@
         [[26.328,127.962],[26.318,127.968],[26.308,127.956],[26.318,127.948]],
         [[26.256,127.942],[26.245,127.946],[26.238,127.936],[26.248,127.932]],
         [[26.170,127.896],[26.152,127.882],[26.154,127.874],[26.172,127.888]],
-        [[26.180,127.641],[26.175,127.648],[26.171,127.640],[26.175,127.634]],
-        [[26.134,127.772],[26.128,127.779],[26.124,127.771],[26.130,127.765]]
+        [[26.179,127.640],[26.175,127.644],[26.171,127.639],[26.175,127.634]],
+        [[26.1318,127.7722],[26.1292,127.7768],[26.1264,127.7715],[26.1290,127.7676]]
       ];
 
       function renderOkinawaBaseLayer(targetGroupId, zoom = 1) {
@@ -741,17 +756,14 @@
         if (!grp) return;
         const mainPathD = pointsToSmoothSvgPath(OKINAWA_COASTLINE, true);
         const inv = 1 / Math.pow(zoom, 0.85);
-        const borderW = (1.6 * inv).toFixed(2);
-        const haloW = (5.0 * inv).toFixed(2);
-        const islW = (1.1 * inv).toFixed(2);
+        const borderW = (1.6 * inv).toFixed(2), haloW = (5.0 * inv).toFixed(2), islW = (1.1 * inv).toFixed(2);
         const islandsD = OKINAWA_ISLAND_SHAPES.map(shape =>
           `<path d="${pointsToSmoothSvgPath(shape, true)}" fill="#F7F2E7" stroke="#8FB3BE" stroke-width="${islW}" stroke-linejoin="round"/>`
         ).join('');
         const nahaPt = projectToSvg(26.215, 127.685), chatanPt = projectToSvg(26.316, 127.765);
         const onnaPt = projectToSvg(26.498, 127.862), nagoPt = projectToSvg(26.592, 127.985);
         const kouriPt = projectToSvg(26.705, 128.022), iePt = projectToSvg(26.718, 127.790);
-        const cityFs = (7.2 / Math.pow(zoom, 0.78)).toFixed(2);
-        const showRegionLabels = zoom < 2.2;
+        const cityFs = (7.2 / Math.pow(zoom, 0.78)).toFixed(2), showRegionLabels = zoom < 2.2;
 
         grp.innerHTML = `
           <path d="${mainPathD}" fill="none" stroke="#FFFFFF" stroke-width="${haloW}" stroke-opacity="0.45" stroke-linejoin="round"/>
@@ -789,7 +801,7 @@
         [['糸滿魚市場'],26.1352,127.6619,'南部/那霸'],
         [['平和祈念'],26.0968,127.7248,'南部/那霸'],
         [['玉泉洞','沖繩世界','おきなわワールド'],26.1394,127.7503,'南部/那霸'],
-        [['奧武島','中本鮮魚'],26.1302,127.7725,'南部/那霸'],
+        [['奧武島','中本鮮魚','大城てんぷら'],26.1292,127.7725,'南部/那霸'],
         [['濱邊的茶屋','浜辺の茶屋'],26.1337,127.7916,'南部/那霸'],
         [['知念岬','齋場御嶽','kurukuma'],26.1731,127.8266,'南部/那霸'],
         [['parco'],26.2624,127.7019,'中部'],
@@ -911,10 +923,7 @@
         return { syncUrl: '', autoSync: true, hasUnsynced: false, lastSyncedAt: 0 };
       }
 
-      function saveCloudConfig() {
-        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (_) {}
-        renderSyncStatus();
-      }
+      function saveCloudConfig() { try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (_) {} renderSyncStatus(); }
 
       function saveState(nextState = state, markDirty = true) {
         if (markDirty) {
@@ -1070,8 +1079,7 @@
       }
 
       function estimateLeg(p1, p2) {
-        const c1 = (p1.lat && p1.lng) ? p1 : fixedCenterByArea(p1.area);
-        const c2 = (p2.lat && p2.lng) ? p2 : fixedCenterByArea(p2.area);
+        const c1 = (p1.lat && p1.lng) ? p1 : fixedCenterByArea(p1.area), c2 = (p2.lat && p2.lng) ? p2 : fixedCenterByArea(p2.area);
         const roadKm = haversineKm(c1.lat, c1.lng, c2.lat, c2.lng) * 1.32;
         const mins = Math.max(2, Math.round((roadKm / 38) * 60) + 2);
         return { km: Math.round(roadKm * 10) / 10, mins };
@@ -1082,8 +1090,7 @@
         let totalKm = 0, totalMins = 0, legs = [];
         for (let i = 0; i < places.length - 1; i++) {
           const leg = estimateLeg(places[i], places[i + 1]);
-          totalKm += leg.km; totalMins += leg.mins;
-          legs.push(leg);
+          totalKm += leg.km; totalMins += leg.mins; legs.push(leg);
         }
         return { km: Math.round(totalKm * 10) / 10, mins: totalMins, timeStr: formatDuration(totalMins), legs };
       }
@@ -1160,10 +1167,7 @@
           const c = (places[0].lat && places[0].lng) ? places[0] : fixedCenterByArea(places[0].area);
           focusMapOnCoords(c.lat, c.lng, 4.0); return;
         }
-        const pts = places.map(p => {
-          const c = (p.lat && p.lng) ? p : fixedCenterByArea(p.area);
-          return projectToSvg(c.lat, c.lng);
-        });
+        const pts = places.map(p => { const c = (p.lat && p.lng) ? p : fixedCenterByArea(p.area); return projectToSvg(c.lat, c.lng); });
         const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
         const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
         const spanX = Math.max(6, maxX - minX), spanY = Math.max(8, maxY - minY);
@@ -1171,8 +1175,7 @@
         const targetW = Math.max(MIN_VIEW_W, Math.min(BASE_W, Math.max(spanX + padX * 2, (spanY + padY * 2) * (BASE_W / BASE_H))));
         const targetH = targetW * (BASE_H / BASE_W);
         mapView.w = targetW; mapView.h = targetH;
-        mapView.x = (minX + maxX) / 2 - targetW / 2;
-        mapView.y = (minY + maxY) / 2 - targetH / 2;
+        mapView.x = (minX + maxX) / 2 - targetW / 2; mapView.y = (minY + maxY) / 2 - targetH / 2;
         applyMainMapViewBox();
       }
 
@@ -1236,8 +1239,9 @@
       }
       function getCategoryColor(cat) {
         switch (cat) {
-          case '景點': return '#216E7D'; case '美食': case '餐飲': return '#C8644B'; case '購物': return '#88589C';
-          case '住宿': return '#467A56'; case '機票': return '#2B5B84'; case '網卡保險': return '#9C6522'; default: return '#5B6770';
+          case '景點': return '#216E7D'; case '美食': case '餐飲': return '#C8644B'; case '體驗': return '#C9832B';
+          case '購物': return '#88589C'; case '住宿': return '#467A56'; case '機票': return '#2B5B84';
+          case '網卡保險': return '#9C6522'; default: return '#5B6770';
         }
       }
       function setCurrencyToggle(hiddenId, jpyBtnId, twdBtnId, curr) {
@@ -1285,11 +1289,17 @@
         }
         listEl.innerHTML = dayItems.map(item => {
           const mapUrl = buildGmapLink(item.query, item.name), curr = (item.currency || 'JPY') === 'TWD' ? 'TWD' : 'JPY', costNum = Number(item.cost) || 0;
+          const validLink = normalizeWebUrl(item.link);
           return `
             <article class="itinerary-item ${item.done ? 'done' : ''}">
               <div class="item-header">
                 <button type="button" class="check-btn" data-action="toggle-done" data-id="${esc(item.id)}" aria-label="標記完成">✓</button>
-                <div class="item-body"><div class="item-top-meta"><span class="item-time">${esc(item.time)}</span><span class="cat-tag" data-cat="${esc(item.cat)}">${esc(item.cat)}</span></div><h3 class="item-name">${esc(item.name)}</h3>${item.note ? `<p class="item-note">${esc(item.note)}</p>` : ''}</div>
+                <div class="item-body">
+                  <div class="item-top-meta"><span class="item-time">${esc(item.time)}</span><span class="cat-tag" data-cat="${esc(item.cat)}">${esc(item.cat)}</span></div>
+                  <h3 class="item-name">${esc(item.name)}</h3>
+                  ${validLink ? `<a href="${esc(validLink)}" target="_blank" rel="noopener" class="note-url-box"><span>🔗</span><span class="note-url-text">訂位/官網 · ${esc(getDomainLabel(validLink))}</span></a>` : ''}
+                  ${item.note ? `<p class="item-note">${esc(item.note)}</p>` : ''}
+                </div>
                 ${costNum > 0 ? `<div class="item-price ${curr.toLowerCase()}">${curr === 'TWD' ? fmtTWD(costNum) : fmtJPY(costNum)}</div>` : ''}
               </div>
               <div class="item-actions"><a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="btn btn-soft">📍 Google 導航</a><button type="button" class="btn btn-outline" data-action="edit-itinerary" data-id="${esc(item.id)}">✏️ 編輯 / 記帳</button></div>
@@ -1307,97 +1317,54 @@
         });
       }
 
-      // 渲染 SVG 路線折線 + 智慧防重疊圖釘與編號
       function renderSvgPinsOnly() {
-        const zoom = BASE_W / mapView.w;
-        const inv = 1 / Math.pow(zoom, 0.90); // 高倍率下圖釘幾乎維持螢幕固定精緻大小，地點自然分開
+        const zoom = BASE_W / mapView.w, inv = 1 / Math.pow(zoom, 0.90);
         const baseR = 5.4 * inv, selR = 7.4 * inv, strokeW = 1.7 * inv, fontSize = 9.0 * inv;
 
-        // 1) 畫已勾選路線連線
         const checkedPlaces = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean);
         const routeLayer = document.getElementById('routeSvgLayer');
         if (checkedPlaces.length >= 2) {
-          const routePts = checkedPlaces.map(p => {
-            const c = (p.lat && p.lng) ? p : fixedCenterByArea(p.area);
-            return projectToSvg(c.lat, c.lng);
-          });
+          const routePts = checkedPlaces.map(p => { const c = (p.lat && p.lng) ? p : fixedCenterByArea(p.area); return projectToSvg(c.lat, c.lng); });
           const polyD = routePts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
           routeLayer.innerHTML = `
             <path d="${polyD}" fill="none" stroke="#FFFFFF" stroke-width="${(4.5 * inv).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-            <path d="${polyD}" fill="none" stroke="#C8644B" stroke-width="${(2.4 * inv).toFixed(2)}" stroke-dasharray="${(4.5 * inv).toFixed(2)} ${(3 * inv).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>
-          `;
-        } else {
-          routeLayer.innerHTML = '';
-        }
+            <path d="${polyD}" fill="none" stroke="#C8644B" stroke-width="${(2.4 * inv).toFixed(2)}" stroke-dasharray="${(4.5 * inv).toFixed(2)} ${(3 * inv).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        } else { routeLayer.innerHTML = ''; }
 
-        // 2) 決定要顯示的地點清單
         const filtered = getFilteredPlaces();
         const placesToShow = (showOnlyCheckedOnMap && checkedPlaces.length > 0) ? checkedPlaces : filtered;
-
-        // 優先順序：未選的先畫，已勾選或選中者最後畫在最上層
         const sortedPins = [...placesToShow].sort((a, b) => {
           const aPri = (selectedPlaceOnMap && selectedPlaceOnMap.id === a.id ? 2 : 0) + (selectedRouteIds.includes(a.id) ? 1 : 0);
           const bPri = (selectedPlaceOnMap && selectedPlaceOnMap.id === b.id ? 2 : 0) + (selectedRouteIds.includes(b.id) ? 1 : 0);
           return aPri - bPri;
         });
 
-        // 文字標籤防重疊（由高優先級往下放置）
-        const placedBoxes = [];
-        const labelPlacements = new Map();
-        const descOrder = [...sortedPins].reverse();
+        const placedBoxes = [], labelPlacements = new Map(), descOrder = [...sortedPins].reverse();
         const candidates = [-11 * inv, 16 * inv, -22 * inv, 27 * inv];
-
         for (const p of descOrder) {
-          const routeIdx = selectedRouteIds.indexOf(p.id);
-          const isSelected = selectedPlaceOnMap && selectedPlaceOnMap.id === p.id;
-          const mustShow = isSelected || routeIdx > -1 || zoom >= 2.0;
-          if (!mustShow) continue;
-
-          const coords = (p.lat && p.lng) ? { lat: p.lat, lng: p.lng } : fixedCenterByArea(p.area);
-          const pt = projectToSvg(coords.lat, coords.lng);
+          const routeIdx = selectedRouteIds.indexOf(p.id), isSelected = selectedPlaceOnMap && selectedPlaceOnMap.id === p.id;
+          if (!isSelected && routeIdx === -1 && zoom < 2.0) continue;
+          const coords = (p.lat && p.lng) ? { lat: p.lat, lng: p.lng } : fixedCenterByArea(p.area), pt = projectToSvg(coords.lat, coords.lng);
           const textW = (p.name.length * 0.92 + 1.4) * fontSize, textH = fontSize * 1.25;
-
           let chosenY = null;
           for (const dy of candidates) {
             const box = { x1: pt.x - textW / 2, x2: pt.x + textW / 2, y1: pt.y + dy - textH, y2: pt.y + dy + 2 * inv };
-            const hit = placedBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
-            if (!hit) { placedBoxes.push(box); chosenY = dy; break; }
+            if (!placedBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))) { placedBoxes.push(box); chosenY = dy; break; }
           }
-          // 選中或已勾選站點即使擁擠也強制顯示
-          if (chosenY === null && (isSelected || routeIdx > -1)) {
-            chosenY = candidates[0];
-          }
+          if (chosenY === null && (isSelected || routeIdx > -1)) chosenY = candidates[0];
           if (chosenY !== null) labelPlacements.set(p.id, chosenY);
         }
 
         document.getElementById('svgPinsLayer').innerHTML = sortedPins.map(p => {
-          const coords = (p.lat && p.lng) ? { lat: p.lat, lng: p.lng } : fixedCenterByArea(p.area);
-          const pt = projectToSvg(coords.lat, coords.lng), color = getCategoryColor(p.cat);
-          const isSelected = selectedPlaceOnMap && selectedPlaceOnMap.id === p.id;
-          const routeIdx = selectedRouteIds.indexOf(p.id);
-          const isChecked = routeIdx > -1;
+          const coords = (p.lat && p.lng) ? { lat: p.lat, lng: p.lng } : fixedCenterByArea(p.area), pt = projectToSvg(coords.lat, coords.lng);
+          const color = getCategoryColor(p.cat), isSelected = selectedPlaceOnMap && selectedPlaceOnMap.id === p.id;
+          const routeIdx = selectedRouteIds.indexOf(p.id), isChecked = routeIdx > -1;
           const dashAttr = p.exactCoords ? '' : `stroke-dasharray="${(2 * inv).toFixed(2)} ${(1.5 * inv).toFixed(2)}"`;
-          const labelY = labelPlacements.get(p.id);
-          const dimOpacity = (checkedPlaces.length > 0 && !isChecked && !isSelected) ? '0.48' : '1';
-
-          let pinVisual = '';
-          if (isChecked) {
-            const nr = 7.6 * inv;
-            pinVisual = `
-              ${isSelected ? `<circle r="${(14 * inv).toFixed(2)}" fill="#C8644B" opacity="0.24"></circle>` : ''}
-              <circle r="${nr.toFixed(2)}" fill="#C8644B" stroke="#FFFFFF" stroke-width="${(1.8 * inv).toFixed(2)}"></circle>
-              <text y="${(3.2 * inv).toFixed(2)}" text-anchor="middle" font-size="${(8.8 * inv).toFixed(2)}" font-weight="800" fill="#FFFFFF">${routeIdx + 1}</text>`;
-          } else {
-            pinVisual = `
-              ${isSelected ? `<circle r="${(13 * inv).toFixed(2)}" fill="${color}" opacity="0.24"></circle>` : ''}
-              <circle r="${(isSelected ? selR : baseR).toFixed(2)}" fill="${color}" stroke="#FFFFFF" stroke-width="${strokeW.toFixed(2)}" ${dashAttr}></circle>`;
-          }
-
-          return `
-            <g class="map-pin" data-place-id="${esc(p.id)}" transform="translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})" opacity="${dimOpacity}">
-              ${pinVisual}
-              ${labelY !== undefined ? `<text y="${labelY.toFixed(2)}" text-anchor="middle" font-size="${fontSize.toFixed(2)}" font-weight="700" fill="#1E2426" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: ${(2.8 * inv).toFixed(2)}px;">${esc(p.name)}</text>` : ''}
-            </g>`;
+          const labelY = labelPlacements.get(p.id), dimOpacity = (checkedPlaces.length > 0 && !isChecked && !isSelected) ? '0.48' : '1';
+          const pinVisual = isChecked
+            ? `${isSelected ? `<circle r="${(14 * inv).toFixed(2)}" fill="#C8644B" opacity="0.24"></circle>` : ''}<circle r="${(7.6 * inv).toFixed(2)}" fill="#C8644B" stroke="#FFFFFF" stroke-width="${(1.8 * inv).toFixed(2)}"></circle><text y="${(3.2 * inv).toFixed(2)}" text-anchor="middle" font-size="${(8.8 * inv).toFixed(2)}" font-weight="800" fill="#FFFFFF">${routeIdx + 1}</text>`
+            : `${isSelected ? `<circle r="${(13 * inv).toFixed(2)}" fill="${color}" opacity="0.24"></circle>` : ''}<circle r="${(isSelected ? selR : baseR).toFixed(2)}" fill="${color}" stroke="#FFFFFF" stroke-width="${strokeW.toFixed(2)}" ${dashAttr}></circle>`;
+          return `<g class="map-pin" data-place-id="${esc(p.id)}" transform="translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})" opacity="${dimOpacity}">${pinVisual}${labelY !== undefined ? `<text y="${labelY.toFixed(2)}" text-anchor="middle" font-size="${fontSize.toFixed(2)}" font-weight="700" fill="#1E2426" style="paint-order: stroke; stroke: #FFFFFF; stroke-width: ${(2.8 * inv).toFixed(2)}px;">${esc(p.name)}</text>` : ''}</g>`;
         }).join('');
       }
 
@@ -1408,56 +1375,32 @@
             <div style="display: flex; gap: 6px; flex-shrink: 0;"><a href="${esc(gl.url)}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">開啟</a><button type="button" class="btn btn-outline btn-sm" data-del-glist="${esc(gl.id)}" aria-label="移除">✕</button></div>
           </div>`).join('');
 
-        const filtered = getFilteredPlaces();
-        const checkedPlaces = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean);
-
-        // 控制地圖左上角按鈕顯示
-        const btnFilterChecked = document.getElementById('btnMapFilterChecked');
-        const btnFitRoute = document.getElementById('btnMapFitRoute');
+        const filtered = getFilteredPlaces(), checkedPlaces = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean);
+        const btnFilterChecked = document.getElementById('btnMapFilterChecked'), btnFitRoute = document.getElementById('btnMapFitRoute');
         if (checkedPlaces.length > 0) {
-          btnFilterChecked.style.display = 'inline-block';
-          btnFitRoute.style.display = 'inline-block';
+          btnFilterChecked.style.display = 'inline-block'; btnFitRoute.style.display = 'inline-block';
           btnFilterChecked.classList.toggle('active', showOnlyCheckedOnMap);
           btnFilterChecked.textContent = showOnlyCheckedOnMap ? '顯示全部' : '只看已勾選';
-        } else {
-          showOnlyCheckedOnMap = false;
-          btnFilterChecked.style.display = 'none';
-          btnFitRoute.style.display = 'none';
-        }
+        } else { showOnlyCheckedOnMap = false; btnFilterChecked.style.display = 'none'; btnFitRoute.style.display = 'none'; }
 
         renderSvgPinsOnly();
 
-        // 渲染地圖下方的「網頁路線與車程試算面板」
         const routePanel = document.getElementById('mapRoutePanel');
         if (checkedPlaces.length > 0) {
           routePanel.classList.add('visible');
           const stats = estimateMultiRouteStats(checkedPlaces);
           document.getElementById('routePanelTitle').textContent = `🚗 網頁路線試算（已選 ${checkedPlaces.length} 站）`;
-          document.getElementById('routePanelSummary').textContent = stats
-            ? `預估總路程約 ${stats.km} km・總車程約 ${stats.timeStr}`
-            : '請再勾選第 2 個地點，立即計算行車距離與時間';
-
-          const stopsHtml = checkedPlaces.map((p, idx) => {
-            const legHtml = (idx < checkedPlaces.length - 1 && stats)
-              ? `<div class="route-leg-arrow">↓ 約 ${stats.legs[idx].km} km・開車約 ${formatDuration(stats.legs[idx].mins)}</div>` : '';
+          document.getElementById('routePanelSummary').textContent = stats ? `預估總路程約 ${stats.km} km・總車程約 ${stats.timeStr}` : '請再勾選第 2 個地點，立即計算行車距離與時間';
+          document.getElementById('routeStopsList').innerHTML = checkedPlaces.map((p, idx) => {
+            const legHtml = (idx < checkedPlaces.length - 1 && stats) ? `<div class="route-leg-arrow">↓ 約 ${stats.legs[idx].km} km・開車約 ${formatDuration(stats.legs[idx].mins)}</div>` : '';
             return `
               <div class="route-stop-row">
-                <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-                  <span class="route-stop-num">${idx + 1}</span>
-                  <span style="font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.name)}</span>
-                </div>
-                <div style="display:flex; gap:4px; flex-shrink:0;">
-                  ${idx > 0 ? `<button type="button" class="btn btn-outline btn-xs" data-route-move="up" data-idx="${idx}" title="往前">↑</button>` : ''}
-                  ${idx < checkedPlaces.length - 1 ? `<button type="button" class="btn btn-outline btn-xs" data-route-move="down" data-idx="${idx}" title="往後">↓</button>` : ''}
-                  <button type="button" class="btn btn-outline btn-xs" data-route-move="remove" data-idx="${idx}" title="移除">✕</button>
-                </div>
+                <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;"><span class="route-stop-num">${idx + 1}</span><span style="font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.name)}</span></div>
+                <div style="display:flex; gap:4px; flex-shrink:0;">${idx > 0 ? `<button type="button" class="btn btn-outline btn-xs" data-route-move="up" data-idx="${idx}" title="往前">↑</button>` : ''}${idx < checkedPlaces.length - 1 ? `<button type="button" class="btn btn-outline btn-xs" data-route-move="down" data-idx="${idx}" title="往後">↓</button>` : ''}<button type="button" class="btn btn-outline btn-xs" data-route-move="remove" data-idx="${idx}" title="移除">✕</button></div>
               </div>${legHtml}`;
           }).join('');
-          document.getElementById('routeStopsList').innerHTML = stopsHtml;
           document.getElementById('btnPanelLaunchGmap').style.display = checkedPlaces.length >= 2 ? 'inline-flex' : 'none';
-        } else {
-          routePanel.classList.remove('visible');
-        }
+        } else routePanel.classList.remove('visible');
 
         const target = selectedPlaceOnMap || filtered[0] || null;
         const bannerName = document.getElementById('bannerPlaceName'), bannerDesc = document.getElementById('bannerPlaceDesc'), bannerLink = document.getElementById('bannerGmapLink');
@@ -1483,6 +1426,7 @@
         } else {
           listEl.innerHTML = filtered.map(p => {
             const routeIdx = selectedRouteIds.indexOf(p.id), isChecked = routeIdx > -1, gmapUrl = buildGmapLink(p.url || p.query, p.name);
+            const validLink = normalizeWebUrl(p.link);
             return `
               <div class="place-card ${isChecked ? 'selected-route' : ''}">
                 <div class="place-top">
@@ -1495,12 +1439,13 @@
                         <span style="font-size: 12px; color: var(--text-sub);">${esc(p.area)}</span>
                         ${p.exactCoords ? `<span style="font-size: 10px; color: var(--twd-color); font-weight: 700;">● 精準座標</span>` : `<span style="font-size: 10px; color: var(--accent); font-weight: 700;">○ 區域位置(可點✏️微調)</span>`}
                       </div>
-                      <div style="font-size: 16px; font-weight: 700; color: var(--text-main);">${esc(p.name)}</div>
+                      <div class="break-text" style="font-size: 16px; font-weight: 700; color: var(--text-main);">${esc(p.name)}</div>
                     </div>
                   </label>
                   <button type="button" class="btn btn-outline btn-sm" data-action="focus-map" data-id="${esc(p.id)}">📌 定位</button>
                 </div>
-                ${p.note ? `<div style="font-size: 13px; color: var(--text-sub); margin: 8px 0 0 32px;">${esc(p.note)}</div>` : ''}
+                ${validLink ? `<div class="place-link-wrap"><a href="${esc(validLink)}" target="_blank" rel="noopener" class="note-url-box"><span>🔗</span><span class="note-url-text">官網/訂位 · ${esc(getDomainLabel(validLink))}</span></a></div>` : ''}
+                ${p.note ? `<div class="place-note-wrap">${esc(p.note)}</div>` : ''}
                 <div class="item-actions" style="margin-top: 10px;">
                   <a href="${esc(gmapUrl)}" target="_blank" rel="noopener" class="btn btn-soft">🗺️ 開啟地圖</a>
                   <button type="button" class="btn btn-primary" data-action="quick-schedule" data-id="${esc(p.id)}">＋ 排入行程</button>
@@ -1589,7 +1534,7 @@
         document.getElementById('dailyExpenseStats').innerHTML = timeRows.map(r => `
           <div class="stat-row"><div class="stat-row-top"><span>${esc(r.label)}</span><span style="font-variant-numeric: tabular-nums;"><span style="color:var(--accent);">${fmtJPY(r.jpy)}</span> · <span style="color:var(--twd-color);">${fmtTWD(r.twd)}</span></span></div><div class="stat-bar-bg" style="gap: 2px;"><div class="stat-bar-jpy" style="width:${r.jpy > 0 ? Math.max(4, Math.round((r.jpy / maxDayJpy) * 50)) : 0}%"></div><div class="stat-bar-twd" style="width:${r.twd > 0 ? Math.max(4, Math.round((r.twd / maxDayTwd) * 50)) : 0}%"></div></div></div>`).join('');
 
-        const normalizeCat = (c) => (c === '餐飲' ? '美食' : c), cats = ['機票', '住宿', '交通', '網卡保險', '美食', '購物', '景點', '其他'];
+        const normalizeCat = (c) => (c === '餐飲' ? '美食' : c), cats = ['機票', '住宿', '交通', '網卡保險', '美食', '體驗', '購物', '景點', '其他'];
         const catRows = cats.map(c => ({ cat: c, ...sumByCurrency(allItems.filter(i => normalizeCat(i.cat) === c)) }));
         const maxCatJpy = Math.max(1, ...catRows.map(r => r.jpy)), maxCatTwd = Math.max(1, ...catRows.map(r => r.twd));
         document.getElementById('categoryExpenseStats').innerHTML = catRows.map(r => `
@@ -1665,7 +1610,7 @@
                 const finalLat = lat || (lm && lm.lat) || null, finalLng = lng || (lm && lm.lng) || null;
                 const area = finalLat ? detectAreaByLat(finalLat) : '南部/那霸';
                 const pos = (finalLat && finalLng) ? { lat: finalLat, lng: finalLng, exactCoords: true } : { ...fixedCenterByArea(area), exactCoords: false };
-                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, query: title, note, ...pos }); added++;
+                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, link: '', query: title, note, ...pos }); added++;
               });
             } else {
               const rows = parseCSV(content); if (rows.length < 2) throw new Error('CSV 內容為空');
@@ -1680,7 +1625,7 @@
                 const parsedCoords = extractCoordsFromText(url), lm = !parsedCoords ? matchOkinawaLandmark(title + ' ' + note) : null;
                 const finalCoords = parsedCoords || lm, area = finalCoords ? detectAreaByLat(finalCoords.lat) : '南部/那霸';
                 const pos = finalCoords ? { lat: finalCoords.lat, lng: finalCoords.lng, exactCoords: true } : { ...fixedCenterByArea(area), exactCoords: false };
-                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, query: title, note, ...pos }); added++;
+                state.savedPlaces.unshift({ id: uid('p'), name: title, cat: '景點', area, url, link: '', query: title, note, ...pos }); added++;
               }
             }
             if (added > 0) { saveState(); renderPlacesView(); showToast(`成功匯入 ${added} 個 Google Maps 地點！`); }
@@ -2004,11 +1949,7 @@
         renderPlacesView();
       });
 
-      // 地圖路線控制（只看已勾選 / 聚焦路線 / 調整站點順序）
-      document.getElementById('btnMapFilterChecked').addEventListener('click', () => {
-        showOnlyCheckedOnMap = !showOnlyCheckedOnMap;
-        renderPlacesView();
-      });
+      document.getElementById('btnMapFilterChecked').addEventListener('click', () => { showOnlyCheckedOnMap = !showOnlyCheckedOnMap; renderPlacesView(); });
       document.getElementById('btnMapFitRoute').addEventListener('click', () => {
         const checked = selectedRouteIds.map(id => state.savedPlaces.find(p => p.id === id)).filter(Boolean);
         fitMapToPlaces(checked);
@@ -2025,13 +1966,9 @@
       document.getElementById('routeStopsList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-route-move]'); if (!btn) return;
         const idx = Number(btn.dataset.idx), act = btn.dataset.routeMove;
-        if (act === 'up' && idx > 0) {
-          [selectedRouteIds[idx - 1], selectedRouteIds[idx]] = [selectedRouteIds[idx], selectedRouteIds[idx - 1]];
-        } else if (act === 'down' && idx < selectedRouteIds.length - 1) {
-          [selectedRouteIds[idx + 1], selectedRouteIds[idx]] = [selectedRouteIds[idx], selectedRouteIds[idx + 1]];
-        } else if (act === 'remove') {
-          selectedRouteIds.splice(idx, 1);
-        }
+        if (act === 'up' && idx > 0) [selectedRouteIds[idx - 1], selectedRouteIds[idx]] = [selectedRouteIds[idx], selectedRouteIds[idx - 1]];
+        else if (act === 'down' && idx < selectedRouteIds.length - 1) [selectedRouteIds[idx + 1], selectedRouteIds[idx]] = [selectedRouteIds[idx], selectedRouteIds[idx + 1]];
+        else if (act === 'remove') selectedRouteIds.splice(idx, 1);
         renderPlacesView();
       });
 
@@ -2115,6 +2052,7 @@
           document.getElementById('placeModalTitle').textContent = '編輯已存地點'; document.getElementById('plId').value = place.id;
           document.getElementById('plName').value = place.name || ''; document.getElementById('plCat').value = place.cat || '景點';
           document.getElementById('plArea').value = place.area || '南部/那霸'; document.getElementById('plUrl').value = place.url || place.query || '';
+          document.getElementById('plLink').value = place.link || '';
           document.getElementById('plNote').value = place.note || ''; document.getElementById('pickerMapWrap').classList.remove('open');
           if (place.lat && place.lng && place.exactCoords) {
             document.getElementById('plLat').value = place.lat; document.getElementById('plLng').value = place.lng;
@@ -2136,7 +2074,7 @@
       document.getElementById('btnAddPlace').addEventListener('click', () => {
         document.getElementById('placeModalTitle').textContent = '新增已存地點'; document.getElementById('plId').value = '';
         document.getElementById('plName').value = ''; document.getElementById('plCat').value = '景點'; document.getElementById('plArea').value = '南部/那霸';
-        document.getElementById('plUrl').value = ''; document.getElementById('plNote').value = ''; clearPlaceCoords();
+        document.getElementById('plUrl').value = ''; document.getElementById('plLink').value = ''; document.getElementById('plNote').value = ''; clearPlaceCoords();
         document.getElementById('pickerMapWrap').classList.remove('open'); document.getElementById('btnDeletePlace').style.display = 'none';
         openModal('modalPlace');
       });
@@ -2145,7 +2083,8 @@
         e.preventDefault();
         const submitBtn = document.getElementById('btnSavePlaceSubmit'), id = document.getElementById('plId').value;
         let area = document.getElementById('plArea').value;
-        const name = document.getElementById('plName').value.trim(), urlOrQuery = document.getElementById('plUrl').value.trim(), noteText = document.getElementById('plNote').value.trim();
+        const name = document.getElementById('plName').value.trim(), urlOrQuery = document.getElementById('plUrl').value.trim();
+        const rawLink = document.getElementById('plLink').value.trim(), noteText = document.getElementById('plNote').value.trim();
         if (!name) return;
 
         let lat = parseFloat(document.getElementById('plLat').value), lng = parseFloat(document.getElementById('plLng').value);
@@ -2173,6 +2112,7 @@
         const payload = {
           name, cat: document.getElementById('plCat').value, area,
           url: isHttpUrl(urlOrQuery) ? urlOrQuery : '',
+          link: normalizeWebUrl(rawLink) || rawLink,
           query: !isHttpUrl(urlOrQuery) ? (urlOrQuery || name) : name,
           note: noteText, ...coords
         };
@@ -2205,7 +2145,7 @@
           id: uid('i'), dayId, time: document.getElementById('qsTime').value || '11:00',
           name: place.name, cat: place.cat, currency: document.getElementById('qsCurrency').value || 'JPY',
           cost: parseAmount(document.getElementById('qsCost').value), query: place.url || place.query || place.name,
-          note: place.note || '', done: false
+          link: place.link || '', note: place.note || '', done: false
         });
         state.activeDayId = dayId; saveState(); closeModal('modalQuickSchedule'); renderAll(); showToast('已排入行程！');
       });
